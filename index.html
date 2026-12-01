@@ -1138,6 +1138,27 @@ function prijzenBinnen(d){
 
 // Een koekje uit de portal, aangevuld met wat het nodig heeft om getekend
 // te kunnen worden als er geen foto bij zit.
+/* De meters onder een koekje komen uit de portal, dus daar kan van alles
+   in staan. Hooguit vier stuks, een korte naam en een cijfer van 1 tot 5. */
+function smaakOpmaken(s){
+  if (!s || typeof s !== "object") return null;
+  const uit = {};
+  Object.keys(s).slice(0, 4).forEach(function(naam){
+    const n = String(naam).trim().slice(0, 16);
+    const w = Math.round(Number(s[naam]));
+    if (n && w >= 1) uit[n] = Math.min(5, w);
+  });
+  return Object.keys(uit).length ? uit : null;
+}
+
+/* Wat er onder de prijs staat: hoeveel deeg erin gaat en hoe groot hij
+   wordt. Zet je de doorsnee in de portal op niets, dan valt dat stukje weg. */
+function maatTekst(k){
+  const gram = (k.gram || 120) + " g deeg";
+  const cm = typeof k.cm === "number" ? k.cm : 10;
+  return cm > 0 ? gram + " \u00b7 \u00d8 " + String(cm).replace(".", ",") + " cm" : gram;
+}
+
 function koekjeOpmaken(k, i){
   if (!k || !k.id || !k.naam) return null;
   const oud = STANDAARDKOEKJES.filter(x => x.id === k.id)[0] || {};
@@ -1148,10 +1169,11 @@ function koekjeOpmaken(k, i){
     kort: String(k.kort || oud.kort || "").slice(0, 300),
     prijs: typeof k.prijs === "number" && k.prijs > 0 ? k.prijs : CONFIG.stukPrijs,
     gram: typeof k.gram === "number" && k.gram > 0 ? k.gram : 120,
+    cm: typeof k.cm === "number" ? (k.cm > 0 ? Math.round(k.cm * 10) / 10 : 0) : 10,
     tags: (k.tags || oud.tags || []).slice(0, 4).map(t => String(t).slice(0, 28)),
     vlag: k.vlag ? String(k.vlag).slice(0, 24) : "",
     foto: fotos[k.id] || k.foto || oud.foto || "",
-    smaak: k.smaak || oud.smaak || {Choco: 3, Zoet: 3, Krokant: 3},
+    smaak: smaakOpmaken(k.smaak) || oud.smaak || {Choco: 3, Zoet: 3, Krokant: 3},
     seed: typeof k.seed === "number" ? k.seed : (oud.seed || (11 + i * 17)),
     deeg: deeg,
     korst: k.korst || oud.korst || "#A3713C",
@@ -1760,7 +1782,7 @@ function tekenKaarten(){
       + '<div class="kaart-voet">'
       +   '<span class="prijs">'
       +     (afgeprijsd(k) ? '<s class="prijs-oud">' + euro(gewonePrijs(k)) + '</s> ' : "")
-      +     euro(nuPrijs(k)) + '<small>' + k.gram + ' g deeg · Ø 10 cm</small></span>'
+      +     euro(nuPrijs(k)) + '<small>' + maatTekst(k) + '</small></span>'
       +   '<span class="kaartknop" data-knop="' + k.id + '"></span>'
       + '</div>'
       + '</article>';

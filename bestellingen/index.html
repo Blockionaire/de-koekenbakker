@@ -224,6 +224,9 @@ main{padding:18px 0 80px;display:grid;gap:16px}
   padding:9px 10px;border:2px solid var(--lijn);
   border-radius:10px;font-family:var(--tekst);font-size:.9rem;background:var(--papier);color:var(--inkt)}
 .koekveld input[type=datetime-local]{text-align:left}
+.meters{display:grid;gap:8px}
+.meterrij{display:grid;grid-template-columns:1fr 116px auto;gap:8px;align-items:center}
+.meterrij .knopje{padding:8px 10px}
 @media (max-width:620px){ .koekvelden{grid-template-columns:1fr} }
 .slotrij{display:grid;grid-template-columns:1fr 112px 112px 86px auto;gap:10px;align-items:end;
   padding:12px 0;border-bottom:1px dashed var(--lijn)}
@@ -2226,6 +2229,10 @@ function afgelopenSlotenOpruimen(){
 function koekjesTekenen(){
   if (!$("#koekjesBeheer")) return;
   afgelopenSlotenOpruimen();   // past het assortiment aan voordat we tekenen
+  // Welke kaarten stonden open? Die zetten we zo weer open. Anders klapt
+  // het paneel dicht zodra je één veldje aanpast, en dat werkt niet
+  // fijn als je een koekje helemaal bijwerkt.
+  const open = $$("#koekjesBeheer .koekmeer[open]").map(d => d.dataset.id);
   $("#koekjesBeheer").innerHTML = assortiment.map(function(k, i){
     const staat = standVan(k);
     const uit = staat === "uit";
@@ -2252,10 +2259,12 @@ function koekjesTekenen(){
       +     '<button class="knopje" data-koekop="weg" data-id="' + k.id + '" type="button" aria-label="Weghalen">\u2715</button>'
       +   '</div>'
       + '</div>'
-      + '<details class="koekmeer"><summary>Bewerken</summary><div class="koekvelden">'
+      + '<details class="koekmeer" data-id="' + k.id + '"><summary>Bewerken</summary>'
+      + '<div class="koekvelden">'
       +   veld(k.id, "naam", "Naam", k.naam)
       +   veld(k.id, "prijs", "Prijs", k.prijs, "number")
-      +   veld(k.id, "gram", "Gram deeg", k.gram || 120, "number")
+      +   veld(k.id, "gram", "Gram deeg", k.gram || 120, "number", "5")
+      +   veld(k.id, "cm", "Doorsnee in cm", k.cm == null ? 10 : k.cm, "number", "0.5")
       +   veld(k.id, "vlag", "Vlaggetje op de foto", k.vlag || "")
       +   '<div class="koekveld breed"><label for="v-kort-' + k.id + '">Omschrijving</label>'
       +     '<textarea id="v-kort-' + k.id + '" data-koekveld="kort" data-id="' + k.id + '" rows="3" maxlength="300">'
@@ -2273,6 +2282,7 @@ function koekjesTekenen(){
       +       (koekFotos[k.id] ? '<button class="knopje" data-fotoweg="' + k.id
               + '" type="button">Weghalen</button>' : "")
       +     '</div></div>'
+      +   meterBlok(k)
       +   '<div class="koekveld"><label for="v-kleur-' + k.id + '">Kleur van het tekeningetje</label>'
       +     '<select id="v-kleur-' + k.id + '" data-koekveld="kleur" data-id="' + k.id + '">'
       +     DEEGKLEUREN.map((d, n) => '<option value="' + n + '"' + (n === kleurNr ? " selected" : "") + '>'
@@ -2301,9 +2311,14 @@ function koekjesTekenen(){
       + '</div>';
   }).join("")
   + ontbrekendeKoekjes()
-  + '<p class="uitleg" style="margin-top:14px">Een nieuw koekje krijgt een getekend koekje op de '
-  + 'website, geen foto. Stuur me de foto, dan zet ik die erbij. Zet je een koekje op '
-  + '<b>Binnenkort</b>, dan staat hij vervaagd met een slotje op de site en kan niemand hem bestellen.</p>';
+  + '<p class="uitleg" style="margin-top:14px">Alles wat op de website bij een koekje staat, '
+  + 'past je hier aan: de naam, de prijs, hoeveel deeg erin gaat, hoe groot hij wordt, de '
+  + 'omschrijving, de labels, de foto en de meters. Zet je een koekje op <b>Binnenkort</b>, '
+  + 'dan staat hij vervaagd met een slotje op de site en kan niemand hem bestellen.</p>';
+  open.forEach(function(id){
+    const kaart = $('#koekjesBeheer .koekmeer[data-id="' + id + '"]');
+    if (kaart) kaart.open = true;
+  });
 }
 
 // Staat er een koekje in de opzet dat nog niet in de winkel zit, dan bied ik
@@ -2328,11 +2343,98 @@ function opzetToevoegen(id){
   melden(k.naam + " staat erbij.");
 }
 
-function veld(id, naam, wat, waarde, soort){
+function veld(id, naam, wat, waarde, soort, stap){
   return '<div class="koekveld"><label for="v-' + naam + '-' + id + '">' + wat + '</label>'
     + '<input id="v-' + naam + '-' + id + '" data-koekveld="' + naam + '" data-id="' + id + '"'
-    + ' type="' + (soort || "text") + '"' + (soort === "number" ? ' step="0.05" min="0"' : ' maxlength="60"')
+    + ' type="' + (soort || "text") + '"'
+    + (soort === "number" ? ' step="' + (stap || "0.05") + '" min="0"' : ' maxlength="60"')
     + ' value="' + veilig(String(waarde)) + '"></div>';
+}
+
+/* De balkjes onder het koekje op de website: Choco, Zoet, Krokant, of wat
+   je er zelf van maakt. De naam kies je zelf en het cijfer loopt van 1 tot
+   5. Vier meters is het maximum, anders wordt de kaart een rommeltje. */
+const meterRijen = k => Object.keys(k.smaak || {}).slice(0, 4)
+  .map(n => [n, Number(k.smaak[n]) || 3]);
+
+// De rijtjes weer terug naar het lijstje dat de website leest.
+function meterTerug(k, rij){
+  const uit = {};
+  rij.forEach(function(p){
+    const naam = String(p[0]).trim().slice(0, 16);
+    if (naam) uit[naam] = Math.min(5, Math.max(1, Math.round(p[1]) || 3));
+  });
+  k.smaak = uit;
+}
+
+function meterBlok(k){
+  const rij = meterRijen(k);
+  return '<div class="koekveld breed"><label>Meters op de kaart</label>'
+    + '<div class="meters">'
+    + rij.map(function(p, n){
+        return '<div class="meterrij">'
+          + '<input data-meterveld="naam" data-id="' + k.id + '" data-nr="' + n + '"'
+          +   ' maxlength="16" value="' + veilig(p[0]) + '" aria-label="Naam van de meter">'
+          + '<select data-meterveld="waarde" data-id="' + k.id + '" data-nr="' + n + '" aria-label="Hoeveel">'
+          +   [1, 2, 3, 4, 5].map(w => '<option value="' + w + '"'
+                + (w === p[1] ? " selected" : "") + '>' + w + ' van 5</option>').join("")
+          + '</select>'
+          + '<button class="knopje" data-meterweg="' + k.id + '" data-nr="' + n
+          +   '" type="button" aria-label="Meter weghalen">\u2715</button>'
+          + '</div>';
+      }).join("")
+    + '</div>'
+    + (rij.length < 4 ? '<button class="knopje" data-metererbij="' + k.id
+        + '" type="button" style="margin-top:8px">Meter erbij</button>' : "")
+    + '</div>';
+}
+
+// Na elke wijziging hetzelfde rondje: winkel bijwerken, opnieuw tekenen, bewaren.
+function koekjesBewaren(){
+  winkelOpbouwen();
+  koekjesTekenen();
+  assortimentOpslaan();
+}
+
+function meterZetten(id, nr, wat, waarde){
+  const k = koekVan(id);
+  if (!k) return;
+  const rij = meterRijen(k);
+  if (!rij[nr]) return;
+  if (wat === "naam"){
+    const naam = String(waarde).trim().slice(0, 16);
+    if (!naam){ melden("Een meter heeft een naam nodig."); koekjesTekenen(); return; }
+    if (rij.some((p, i) => i !== nr && p[0].toLowerCase() === naam.toLowerCase())){
+      melden("Die meter staat er al."); koekjesTekenen(); return;
+    }
+    rij[nr][0] = naam;
+  } else {
+    rij[nr][1] = Number(waarde);
+  }
+  meterTerug(k, rij);
+  koekjesBewaren();
+}
+
+function meterErbij(id){
+  const k = koekVan(id);
+  if (!k) return;
+  const rij = meterRijen(k);
+  if (rij.length >= 4){ melden("Vier meters is het maximum."); return; }
+  let naam = "Meter", n = 2;
+  while (rij.some(p => p[0].toLowerCase() === naam.toLowerCase())) naam = "Meter " + (n++);
+  rij.push([naam, 3]);
+  meterTerug(k, rij);
+  koekjesBewaren();
+}
+
+function meterWeg(id, nr){
+  const k = koekVan(id);
+  if (!k) return;
+  const rij = meterRijen(k);
+  if (rij.length <= 1){ melden("Er moet minstens \u00e9\u00e9n meter blijven."); return; }
+  rij.splice(nr, 1);
+  meterTerug(k, rij);
+  koekjesBewaren();
 }
 
 function koekVeldZetten(id, veldnaam, waarde){
@@ -2342,6 +2444,12 @@ function koekVeldZetten(id, veldnaam, waarde){
     const n = parseFloat(String(waarde).replace(",", "."));
     if (isNaN(n) || n <= 0){ melden("Vul daar een getal in."); koekjesTekenen(); return; }
     k[veldnaam] = veldnaam === "gram" ? Math.round(n) : Math.round(n * 100) / 100;
+  } else if (veldnaam === "cm"){
+    // Leeg of 0 mag: dan laat de site de doorsnee gewoon weg.
+    const n = parseFloat(String(waarde).replace(",", "."));
+    if (String(waarde).trim() === "" || n === 0){ k.cm = 0; }
+    else if (isNaN(n) || n < 0){ melden("Vul daar een getal in."); koekjesTekenen(); return; }
+    else { k.cm = Math.round(n * 10) / 10; }
   } else if (veldnaam === "tags"){
     k.tags = String(waarde).split(",").map(t => t.trim()).filter(Boolean).slice(0, 4);
   } else if (veldnaam === "kleur"){
@@ -2395,7 +2503,7 @@ function koekErbij(){
   const d = DEEGKLEUREN[1];
   assortiment.push({
     id: nr, naam: "Nieuw koekje", kort: "Vertel hier wat erin zit.",
-    prijs: prijsBlad.stukPrijs || 3.25, gram: 120, tags: [], vlag: "", foto: "",
+    prijs: prijsBlad.stukPrijs || 3.25, gram: 120, cm: 10, tags: [], vlag: "", foto: "",
     smaak: {Choco: 3, Zoet: 3, Krokant: 3},
     seed: 10 + Math.floor(Math.random() * 90),
     deeg: d.deeg, korst: d.korst, brokken: d.brokken, aan: false, reden: REDENEN[2]
@@ -3134,6 +3242,12 @@ document.addEventListener("change", function(e){
   if (e.target.id === "pActieSoort"){ actiesoortTonen(); return; }
   const koekveld = e.target.closest("[data-koekveld]");
   if (koekveld){ koekVeldZetten(koekveld.dataset.id, koekveld.dataset.koekveld, koekveld.value); return; }
+  const meterveld = e.target.closest("[data-meterveld]");
+  if (meterveld){
+    meterZetten(meterveld.dataset.id, Number(meterveld.dataset.nr),
+                meterveld.dataset.meterveld, meterveld.value);
+    return;
+  }
   const slotVak = e.target.closest("[data-slot]");
   if (slotVak){ slotVeld(Number(slotVak.dataset.i), slotVak.dataset.slot, slotVak.value); return; }
   const stap = e.target.closest("[data-stap]");
@@ -3257,6 +3371,10 @@ document.addEventListener("click", function(e){
   const koekknop = e.target.closest("[data-koekop]");
   if (koekknop){ koekOp(koekknop.dataset.id, koekknop.dataset.koekop); return; }
   if (e.target.closest("#koekErbij")){ koekErbij(); return; }
+  const meterbij = e.target.closest("[data-metererbij]");
+  if (meterbij){ meterErbij(meterbij.dataset.metererbij); return; }
+  const meterweg = e.target.closest("[data-meterweg]");
+  if (meterweg){ meterWeg(meterweg.dataset.meterweg, Number(meterweg.dataset.nr)); return; }
   const fotoWeg = e.target.closest("[data-fotoweg]");
   if (fotoWeg){ fotoWeghalen(fotoWeg.dataset.fotoweg); return; }
   const opzet = e.target.closest("[data-opzet]");
