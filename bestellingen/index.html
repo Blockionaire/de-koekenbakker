@@ -97,7 +97,10 @@ a{color:inherit}
   background:var(--papier);font-weight:800}
 
 /* ---------- kaarten ---------- */
-main{padding:18px 0 80px;display:grid;gap:16px}
+/* Een raster van een kolom. Zonder minmax(0,...) wordt die kolom zo breed
+   als de breedste inhoud, en dan duwt een grafiek met veel staafjes de hele
+   pagina opzij. */
+main{padding:18px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .kaart{background:var(--papier);border:2px solid var(--inkt);border-radius:18px;padding:18px;
   box-shadow:4px 4px 0 rgba(46,34,23,.14)}
 .kaart h3{font-size:1.05rem;margin-bottom:12px}
@@ -270,13 +273,37 @@ main{padding:18px 0 80px;display:grid;gap:16px}
   box-shadow:2px 2px 0 rgba(46,34,23,.18);white-space:nowrap}
 .knopje:hover{background:var(--zand)}
 .knopje.uit{background:#8E3B2E;border-color:#8E3B2E;color:var(--room)}
-.staafjes{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:6px}
-.staaf{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
-.staaf i{display:block;width:100%;background:var(--karamel);border-radius:5px 5px 0 0;min-height:3px;
-  transition:height .4s}
-.staaf i.vandaag{background:var(--karamel-diep)}
+.periodebalk{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+  margin-bottom:16px}
+.periodekeuze{display:flex;gap:6px;justify-content:center}
+.periodekeuze button{flex:1;max-width:120px;background:var(--room);border:2px solid var(--lijn);
+  border-radius:999px;padding:9px 10px;font:inherit;font-size:.84rem;cursor:pointer;color:var(--inkt)}
+.periodekeuze button.aan{background:var(--inkt);border-color:var(--inkt);color:var(--room);font-weight:600}
+.knopje[disabled]{opacity:.35;cursor:default}
+.bronkeuze{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.bronkeuze button{background:var(--room);border:2px solid var(--lijn);border-radius:999px;
+  padding:6px 12px;font:inherit;font-size:.8rem;cursor:pointer;color:var(--inkt)}
+.bronkeuze button.aan{background:var(--karamel-diep);border-color:var(--karamel-diep);
+  color:var(--room);font-weight:600}
+.staafjes{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:6px;overflow-x:auto}
+.staafjes.veel{gap:3px}
+.staafjes.veel .staaf b{display:none}
+.staaf{flex:1;min-width:9px;display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:center;gap:5px;height:100%;background:none;border:0;padding:0;font:inherit;
+  color:inherit;cursor:pointer}
+/* De baan is de ruimte waarin een staafje past. Het staafje hangt daar
+   onderin met position:absolute, zodat een percentage altijd ergens tegenaan
+   rekent; als flexkind klopte de hoogte niet. */
+.staaf .baan{position:relative;flex:1 1 auto;width:100%;min-height:0}
+.staaf .baan i{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:72px;
+  background:var(--karamel);border-radius:5px 5px 0 0;transition:height .4s}
+.staaf .baan i.vandaag{background:var(--karamel-diep)}
+.staaf.gekozen .baan i{background:var(--inkt)}
+/* Een dag zonder bezoek krijgt alleen een streepje in de achtergrondkleur,
+   anders lijkt een lege dag op een dag met eentje. */
+.staaf .baan i.niks{background:var(--zand)}
 .staaf b{font-family:var(--kop);font-weight:700;font-size:.72rem;font-variant-numeric:tabular-nums}
-.staaf span{font-size:.64rem;color:var(--zacht);text-transform:uppercase;letter-spacing:.04em}
+.staaf .dag{font-size:.64rem;color:var(--zacht);text-transform:uppercase;letter-spacing:.04em}
 .balkrij{display:grid;grid-template-columns:7.5rem 1fr auto;gap:10px;align-items:center;
   padding:7px 0;font-size:.92rem}
 .balkrij .baan{height:10px;background:var(--zand);border-radius:99px;overflow:hidden}
@@ -326,7 +353,9 @@ main{padding:18px 0 80px;display:grid;gap:16px}
    Daar wordt dit een app: de bestemmingen staan onderin, binnen duimbereik,
    en alles eronder houdt rekening met de balk en met de rand van het scherm. */
 .kaartlijf{overflow:hidden}
-.vouwknop{display:none}
+.vouwknop{display:block;width:100%;background:none;border:0;padding:0;margin:0;
+  font:inherit;color:inherit;text-align:left;cursor:default}
+.vouwknop .pijlpunt{display:none}
 
 @media (max-width:760px){
   .wrap{padding:0 16px}
@@ -773,7 +802,16 @@ main{padding:18px 0 80px;display:grid;gap:16px}
 
       <section id="vlakMeer" hidden>
         <div class="kaart">
-          <div class="kaartkop"><h3>Deze week</h3><span class="etiket" id="dataPeriode">maandag t/m vandaag</span></div>
+          <div class="kaartkop"><h3 id="dataTitel">Deze week</h3><span class="etiket" id="dataPeriode">maandag t/m vandaag</span></div>
+          <div class="periodebalk">
+            <button class="knopje" id="dEerder" type="button" aria-label="Eerder">←</button>
+            <div class="periodekeuze" id="dSoort">
+              <button type="button" data-periode="dag">Dag</button>
+              <button type="button" data-periode="week" class="aan">Week</button>
+              <button type="button" data-periode="maand">Maand</button>
+            </div>
+            <button class="knopje" id="dLater" type="button" aria-label="Later">→</button>
+          </div>
           <div class="cijfers">
             <div class="cijfer"><b id="dBezoekers">0</b><span>bezoekers</span></div>
             <div class="cijfer"><b id="dBezoeken">0</b><span>keer geopend</span></div>
@@ -785,17 +823,19 @@ main{padding:18px 0 80px;display:grid;gap:16px}
         </div>
 
         <div class="kaart" style="margin-top:16px">
-          <div class="kaartkop"><h3>Per dag</h3><span class="etiket">laatste twee weken</span></div>
+          <div class="kaartkop"><h3>Per dag</h3><span class="etiket" id="dStaafEtiket">bezoekers</span></div>
+          <div class="bronkeuze" id="dBronKeuze"></div>
           <div class="staafjes" id="dStaafjes"></div>
+          <p class="uitleg" style="margin-top:10px">Tik op een staafje om die dag te bekijken.</p>
         </div>
 
         <div class="kaart" style="margin-top:16px">
-          <div class="kaartkop"><h3>Waar komen ze vandaan</h3><span class="etiket">laatste 30 dagen</span></div>
+          <div class="kaartkop"><h3>Waar komen ze vandaan</h3><span class="etiket" id="dBronEtiket">deze week</span></div>
           <div id="dBronnen"></div>
         </div>
 
         <div class="kaart" style="margin-top:16px">
-          <div class="kaartkop"><h3>Waarmee kijken ze</h3><span class="etiket">laatste 30 dagen</span></div>
+          <div class="kaartkop"><h3>Waarmee kijken ze</h3><span class="etiket" id="dApparaatEtiket">deze week</span></div>
           <div id="dApparaat"></div>
           <p class="uitleg" style="margin-top:14px">Ik tel alleen turfjes: hoe vaak de site geopend
             is, hoe vaak er een mandje openging en hoe vaak er besteld is. Geen namen, geen
@@ -2771,6 +2811,9 @@ const BRONNAAM = {instagram: "Instagram", whatsapp: "WhatsApp", google: "Google"
                   tiktok: "TikTok", direct: "Rechtstreeks", anders: "Ergens anders"};
 
 let dataRij = null;
+let dataSoort = "week";    // dag, week of maand
+let dataStap = 0;          // 0 = nu, -1 = eentje terug, enzovoort
+let dataBron = "alles";    // welke herkomst de staafjes laten zien
 
 async function dataLaden(){
   if (dataRij || !db) return;
@@ -2785,86 +2828,204 @@ async function dataLaden(){
   }
 }
 
-function dagVan(code){ return dataRij[code] || {}; }
+function dagVan(code){ return (dataRij || {})[code] || {}; }
 
 function optellen(dagen, veld){
   return dagen.reduce((n, code) => n + (dagVan(code)[veld] || 0), 0);
 }
 
-// De dagen van een week, vanaf maandag; 0 = deze week, -1 = vorige week.
-function weekDagen(verschuiving){
+const datum = code => new Date(code + "T12:00:00");
+const nuCode = () => DAGCODE(new Date());
+// Hoeveel dagen een datum van vandaag af ligt. Terug in de tijd is negatief.
+function dagAfstand(code){
   const nu = new Date();
-  const maandag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - ((nu.getDay() + 6) % 7) + (verschuiving * 7));
+  const vandaag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
+  const d = datum(code);
+  return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - vandaag) / 86400000);
+}
+
+/* De dagen van een periode, van begin tot eind. Dagen die nog moeten komen
+   zitten er gewoon bij: daar is nog niets geteld, dus die tellen als nul.
+   Voor het vergelijken kijken we apart naar de dagen die al geweest zijn. */
+function periodeDagen(soort, stap){
+  const nu = new Date();
   const uit = [];
-  for (let i = 0; i < 7; i++){
-    const d = new Date(maandag.getFullYear(), maandag.getMonth(), maandag.getDate() + i);
-    if (d <= nu || verschuiving < 0) uit.push(DAGCODE(d));
+  if (soort === "dag"){
+    uit.push(DAGCODE(new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + stap)));
+  } else if (soort === "maand"){
+    const eerste = new Date(nu.getFullYear(), nu.getMonth() + stap, 1);
+    const d = new Date(eerste);
+    while (d.getMonth() === eerste.getMonth()){
+      uit.push(DAGCODE(d));
+      d.setDate(d.getDate() + 1);
+    }
+  } else {
+    const maandag = new Date(nu.getFullYear(), nu.getMonth(),
+      nu.getDate() - ((nu.getDay() + 6) % 7) + (stap * 7));
+    for (let i = 0; i < 7; i++){
+      uit.push(DAGCODE(new Date(maandag.getFullYear(), maandag.getMonth(), maandag.getDate() + i)));
+    }
   }
   return uit;
 }
 
-function laatsteDagen(aantal){
+const gelopenDagen = dagen => dagen.filter(c => c <= nuCode());
+
+function eersteHoofdletter(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+
+function periodeNaam(soort, stap){
+  if (soort === "dag"){
+    if (stap === 0) return "Vandaag";
+    if (stap === -1) return "Gisteren";
+    return eersteHoofdletter(datum(periodeDagen("dag", stap)[0])
+      .toLocaleDateString("nl-NL", {weekday: "long", day: "numeric", month: "long"}));
+  }
+  if (soort === "week"){
+    if (stap === 0) return "Deze week";
+    if (stap === -1) return "Vorige week";
+    return "Week van " + datum(periodeDagen("week", stap)[0])
+      .toLocaleDateString("nl-NL", {day: "numeric", month: "long"});
+  }
+  if (stap === 0) return "Deze maand";
+  if (stap === -1) return "Vorige maand";
+  return eersteHoofdletter(datum(periodeDagen("maand", stap)[0])
+    .toLocaleDateString("nl-NL", {month: "long", year: "numeric"}));
+}
+
+// Wat er als onderschrift bij staat: van wanneer tot wanneer.
+function periodeBereik(dagen){
+  const kort = c => datum(c).toLocaleDateString("nl-NL", {day: "numeric", month: "short"});
+  if (!dagen.length) return "";
+  if (dagen.length === 1) return datum(dagen[0])
+    .toLocaleDateString("nl-NL", {weekday: "long", day: "numeric", month: "long"});
+  const loopt = dagen.indexOf(nuCode()) >= 0;
+  return kort(dagen[0]) + " t/m " + (loopt ? "vandaag" : kort(dagen[dagen.length - 1]));
+}
+
+// Waarmee we vergelijken: dezelfde periode ervoor, en bij een periode die nog
+// loopt even veel dagen als er nu geweest zijn. Anders vergelijk je drie
+// dagen met een hele week.
+function vorigeNaam(soort, loopt){
+  if (soort === "dag") return loopt ? "gisteren" : "de dag ervoor";
+  if (soort === "maand") return loopt ? "dezelfde dagen vorige maand" : "de maand ervoor";
+  return loopt ? "dezelfde dagen vorige week" : "de week ervoor";
+}
+
+// Welke dagen de staafjes laten zien. Bij een dag kijken we veertien dagen
+// terug, zodat je ziet waar die dag tussen staat.
+function staafDagen(){
+  if (dataSoort !== "dag") return periodeDagen(dataSoort, dataStap);
   const nu = new Date(), uit = [];
-  for (let i = aantal - 1; i >= 0; i--){
-    uit.push(DAGCODE(new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - i)));
+  for (let i = 13; i >= 0; i--){
+    uit.push(DAGCODE(new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + dataStap - i)));
   }
   return uit;
+}
+
+// Alleen herkomsten waar ooit iets voor geteld is; de rest hoeft er niet te staan.
+function bronnenMetIets(){
+  return Object.keys(BRONNAAM).filter(function(k){
+    return Object.keys(dataRij || {}).some(c => (dataRij[c][k] || 0) > 0);
+  });
+}
+
+function bronKeuzeTekenen(){
+  const rij = bronnenMetIets();
+  if (dataBron !== "alles" && rij.indexOf(dataBron) < 0) dataBron = "alles";
+  const knop = (waarde, naam) => '<button type="button" data-bron="' + waarde + '"'
+    + (waarde === dataBron ? ' class="aan"' : "") + '>' + veilig(naam) + '</button>';
+  $("#dBronKeuze").innerHTML = rij.length
+    ? knop("alles", "Alle bezoekers") + rij.map(k => knop(k, BRONNAAM[k])).join("")
+    : "";
 }
 
 function dataTonen(){
-  const deze = weekDagen(0), vorige = weekDagen(-1);
-  const bezoekers = optellen(deze, "sessies");
-  const bezoeken = optellen(deze, "bezoeken");
-  const mandjes = optellen(deze, "mandje");
-  const besteld = optellen(deze, "besteld");
+  if (!dataRij || !$("#dataTitel")) return;
+  const dagen = periodeDagen(dataSoort, dataStap);
+  const gelopen = gelopenDagen(dagen);
+  const loopt = dagen.indexOf(nuCode()) >= 0;
+
+  $("#dataTitel").textContent = periodeNaam(dataSoort, dataStap);
+  $("#dataPeriode").textContent = periodeBereik(dagen);
+  $("#dLater").disabled = dataStap >= 0;
+  $$("#dSoort button").forEach(function(b){
+    b.classList.toggle("aan", b.dataset.periode === dataSoort);
+  });
+
+  const bezoekers = optellen(dagen, "sessies");
   $("#dBezoekers").textContent = bezoekers;
-  $("#dBezoeken").textContent = bezoeken;
-  $("#dMandjes").textContent = mandjes;
+  $("#dBezoeken").textContent = optellen(dagen, "bezoeken");
+  $("#dMandjes").textContent = optellen(dagen, "mandje");
+  const besteld = optellen(dagen, "besteld");
   $("#dBesteld").textContent = besteld;
   $("#dConversie").textContent = bezoekers ? Math.round((besteld / bezoekers) * 100) + "%" : "\u2013";
 
-  const toen = optellen(vorige, "sessies");
+  // vergelijken met de periode ervoor, over even veel dagen
+  const ervoor = periodeDagen(dataSoort, dataStap - 1).slice(0, Math.max(1, gelopen.length));
+  const toen = optellen(ervoor, "sessies");
+  const waarmee = vorigeNaam(dataSoort, loopt);
   let vergelijk;
   if (!toen && !bezoekers){
-    vergelijk = "Nog niets geteld. Zodra iemand de site opent verschijnt het hier.";
+    vergelijk = "Nog niets geteld in deze periode.";
   } else if (!toen){
-    vergelijk = "Vorige week heb ik hier nog niets geteld, dus er valt nog niets te vergelijken.";
+    vergelijk = "Voor " + waarmee + " heb ik nog niets geteld, dus er valt nog niets te vergelijken.";
   } else if (bezoekers === toen){
-    vergelijk = "Precies evenveel bezoekers als vorige week (" + toen + ").";
+    vergelijk = "Precies evenveel bezoekers als " + waarmee + " (" + toen + ").";
   } else if (bezoekers > toen){
-    vergelijk = "Dat zijn er " + (bezoekers - toen) + " meer dan vorige week (" + toen + ").";
+    vergelijk = "Dat zijn er " + (bezoekers - toen) + " meer dan " + waarmee + " (" + toen + ").";
   } else {
-    vergelijk = "Dat zijn er " + (toen - bezoekers) + " minder dan vorige week (" + toen + ").";
+    vergelijk = "Dat zijn er " + (toen - bezoekers) + " minder dan " + waarmee + " (" + toen + ").";
   }
   $("#dVergelijk").textContent = vergelijk;
 
-  // per dag
-  const rij = laatsteDagen(14);
-  const hoogste = Math.max(1, ...rij.map(c => dagVan(c).sessies || 0));
-  const vandaag = DAGCODE(new Date());
-  $("#dStaafjes").innerHTML = rij.map(function(code){
-    const n = dagVan(code).sessies || 0;
-    const dag = new Date(code + "T12:00:00");
-    return '<div class="staaf" title="' + code + ': ' + n + ' bezoekers">'
+  // per dag, en eventueel voor maar een herkomst
+  bronKeuzeTekenen();
+  const telVeld = dataBron === "alles" ? "sessies" : dataBron;
+  const wat = dataBron === "alles" ? "bezoekers" : "bezoekers via " + BRONNAAM[dataBron];
+  $("#dStaafEtiket").textContent = wat;
+  const rij = staafDagen();
+  const hoogste = Math.max(1, ...rij.map(c => dagVan(c)[telVeld] || 0));
+  const vandaag = nuCode();
+  const gekozen = dataSoort === "dag" ? periodeDagen("dag", dataStap)[0] : "";
+  const veel = rij.length > 16;
+  $("#dStaafjes").classList.toggle("veel", veel);
+  $("#dStaafjes").innerHTML = rij.map(function(code, i){
+    const n = dagVan(code)[telVeld] || 0;
+    const d = datum(code);
+    // Bij een hele maand passen niet alle datums eronder; dan om de vijf dagen.
+    const nummer = d.getDate();
+    const label = veel
+      ? (nummer === 1 || nummer % 5 === 0 ? String(nummer) : "")
+      : KORTEDAG[d.getDay()];
+    // Een dag met bezoek krijgt altijd een zichtbaar staafje, een lege dag
+    // alleen een streepje.
+    const hoog = n ? Math.max(4, Math.round((n / hoogste) * 100)) + "%" : "2px";
+    return '<button class="staaf' + (code === gekozen ? " gekozen" : "") + '" type="button"'
+      + ' data-dag="' + dagAfstand(code) + '"'
+      + ' title="' + d.toLocaleDateString("nl-NL", {weekday: "long", day: "numeric", month: "long"})
+      + ": " + n + " " + wat + '">'
       + '<b>' + (n || "") + '</b>'
-      + '<i class="' + (code === vandaag ? "vandaag" : "") + '" style="height:'
-      + Math.round((n / hoogste) * 100) + '%"></i>'
-      + '<span>' + KORTEDAG[dag.getDay()] + '</span></div>';
+      + '<span class="baan"><i class="' + (n ? (code === vandaag ? "vandaag" : "") : "niks")
+      + '" style="height:' + hoog + '"></i></span>'
+      + '<span class="dag">' + label + '</span></button>';
   }).join("");
 
-  // waar vandaan
-  const maand = laatsteDagen(30);
+  // waar vandaan, over dezelfde periode
+  const naam = periodeNaam(dataSoort, dataStap).toLowerCase();
+  $("#dBronEtiket").textContent = naam;
+  $("#dApparaatEtiket").textContent = naam;
   const bronnen = Object.keys(BRONNAAM)
-    .map(k => ({naam: BRONNAAM[k], n: optellen(maand, k)}))
+    .map(k => ({naam: BRONNAAM[k], n: optellen(dagen, k)}))
     .filter(b => b.n > 0)
     .sort((a, b) => b.n - a.n);
-  $("#dBronnen").innerHTML = bronnen.length ? balkjes(bronnen) : '<p class="leeg">Nog niets geteld.</p>';
+  $("#dBronnen").innerHTML = bronnen.length ? balkjes(bronnen)
+    : '<p class="leeg">Niets geteld in deze periode.</p>';
 
   // telefoon of computer
-  const alles = optellen(maand, "bezoeken"), mobiel = optellen(maand, "mobiel");
+  const alles = optellen(dagen, "bezoeken"), mobiel = optellen(dagen, "mobiel");
   $("#dApparaat").innerHTML = alles
     ? balkjes([{naam: "Telefoon", n: mobiel}, {naam: "Computer", n: alles - mobiel}])
-    : '<p class="leeg">Nog niets geteld.</p>';
+    : '<p class="leeg">Niets geteld in deze periode.</p>';
 }
 
 function balkjes(rij){
@@ -3419,6 +3580,19 @@ document.addEventListener("click", function(e){
     $$("#fLevering button").forEach(k => k.classList.toggle("aan", k === lev));
     $("#fMomentVeld").hidden = formulier.levering !== "Afhalen";
     $("#fAdresVeld").hidden = formulier.levering !== "Bezorgen";
+    return;
+  }
+  if (e.target.closest("#dEerder")){ dataStap--; dataTonen(); return; }
+  if (e.target.closest("#dLater")){ if (dataStap < 0){ dataStap++; dataTonen(); } return; }
+  const periodeKnop = e.target.closest("[data-periode]");
+  if (periodeKnop){ dataSoort = periodeKnop.dataset.periode; dataStap = 0; dataTonen(); return; }
+  const bronKnop = e.target.closest("[data-bron]");
+  if (bronKnop){ dataBron = bronKnop.dataset.bron; dataTonen(); return; }
+  const staafKnop = e.target.closest("[data-dag]");
+  if (staafKnop){
+    dataSoort = "dag";
+    dataStap = Number(staafKnop.dataset.dag);
+    dataTonen();
     return;
   }
   if (e.target.closest("#meldKnop, #meldAanzetten")){ meldingenVragen(); return; }
