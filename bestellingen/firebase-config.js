@@ -38,4 +38,15 @@ window.KOEKENBAKKER_PORTAL_CONFIG = {
   /* Het baklimiet dat een nieuwe week meekrijgt zolang je er zelf nog
      niets voor hebt ingesteld. */
   weekLimiet: 100,
+
+  /* De bevestigingsmail naar de klant gaat sowieso weg: een taak bij GitHub
+     kijkt overdag elke tien minuten of er bevestigde bestellingen zonder
+     mailtje zijn. Wil je 'm meteen, zet hier dan het adres van het functietje
+     bij Vercel neer (zie vercel/README.md), bijvoorbeeld:
+
+       bevestigingsApi: "https://koekenbakker-mail.vercel.app/api/bevestiging",
+
+     Laat je het leeg, dan blijft alles gewoon werken — alleen duurt het
+     dan een paar minuten langer. */
+  bevestigingsApi: "",
 };

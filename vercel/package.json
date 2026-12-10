@@ -1,0 +1,9 @@
+{
+  "name": "koekenbakker-bevestigingsmail",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stuurt de bevestigingsmail naar de klant zodra Zara een bestelling bevestigt.",
+  "dependencies": {
+    "nodemailer": "^6.9.0"
+  }
+}

@@ -19,6 +19,11 @@ Wat hij nodig heeft (dezelfde GitHub-secrets als het weekbericht):
   MAIL_WACHTWOORD    een app-wachtwoord van dat account
 
 MAIL_ONTVANGERS is hier niet nodig: de ontvanger is de klant zelf.
+
+Let op: dezelfde mail wordt ook opgebouwd in vercel/api/bevestiging.js, dat
+hem meteen verstuurt zodra Zara op Bevestigen tikt. Pas je de tekst hier aan,
+pas dan ook die aan — anders krijgt de ene klant een ander mailtje dan de
+andere.
 """
 
 import os
@@ -206,7 +211,7 @@ def bouw_bericht(b):
 
   <p style="margin:0 0 22px">
     <a href="%(link)s" style="display:inline-block;background:%(karamel)s;color:%(papier)s;
-       text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px">Volg je bestelling →</a></p>
+       text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px">Volg je bestelling &rarr;</a></p>
 
   <p style="color:%(zacht)s;font-size:13px;line-height:1.6;margin:0">
     Met die link zie je altijd waar je koekjes zijn: van bevestigd tot in de oven,
@@ -225,14 +230,14 @@ def bouw_bericht(b):
             "", "Bestelnummer: %s" % code, "", "JE BESTELLING"]
     for r in b.get("regels") or []:
         aantal = r.get("aantal") or 1
-        bedrag = aantal * (r.get("stuk") or 0)
+        som = aantal * (r.get("stuk") or 0)
         naam = r.get("naam") or r.get("id")
         if r.get("gratis"):
             plat.append("  %d× %s — gratis" % (aantal, naam))
-        elif bedrag < 0 or r.get("id") == "bundel":
-            plat.append("  Korting · %s — -%s" % (naam, euro(abs(bedrag))))
+        elif som < 0 or r.get("id") == "bundel":
+            plat.append("  Korting · %s — -%s" % (naam, euro(abs(som))))
         else:
-            plat.append("  %d× %s — %s" % (aantal, naam, euro(bedrag)))
+            plat.append("  %d× %s — %s" % (aantal, naam, euro(som)))
     plat += ["  Totaal: %s" % euro(bedrag), ""]
     if b.get("levering") == "Bezorgen":
         plat.append("Ik breng ze bij je langs%s." % ((": " + b["adres"]) if b.get("adres") else ""))

@@ -1633,6 +1633,8 @@ function mailRegel(b){
           + (b.mailNaar ? " naar " + veilig(b.mailNaar) : "");
   } else if (!b.email){
     tekst = "Geen e-mailadres bij deze bestelling, dus er gaat niets uit.";
+  } else if (String(INST.bevestigingsApi || "").trim()){
+    tekst = "Gaat eraan komen.";
   } else {
     tekst = "Staat klaar, gaat binnen tien minuten weg.";
   }
@@ -3404,8 +3406,44 @@ async function statusZetten(id, nieuw){
     }
     await klantStatus(b, nieuw);
     melden((nieuw === "afgerond" && b.levering === "Bezorgen" ? "Bezorgd" : STATUSSEN[nieuw]) + ".");
+    if (nieuw === "bevestigd") bevestigingVersturen(id, b);
   } catch (fout){
     melden("Opslaan lukte niet: " + (fout.code || fout.message));
+  }
+}
+
+/* De bevestigingsmail meteen laten versturen.
+
+   Er zijn twee wegen naar die mail. Deze is de snelle: een klein functietje
+   bij Vercel krijgt het bestelnummer en jouw inlogsleutel, leest de
+   bestelling op en stuurt het mailtje — binnen een seconde. Staat die
+   functie er niet, of is er even geen bereik, dan merkt de klant daar niets
+   van: de taak bij GitHub kijkt elke tien minuten of er nog bevestigde
+   bestellingen zonder mailtje zijn en stuurt 'm alsnog.
+
+   Daarom klagen we hier ook nergens over. Gaat het mis, dan komt het goed. */
+async function bevestigingVersturen(id, b){
+  const adres = String((INST.bevestigingsApi || "")).trim();
+  if (!adres || !auth || !auth.currentUser) return;
+  if (b && b.mailVerstuurd) return;
+  try {
+    const sleutel = await auth.currentUser.getIdToken();
+    const antwoord = await fetch(adres, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + sleutel},
+      body: JSON.stringify({id: id})
+    });
+    const uit = await antwoord.json().catch(() => ({}));
+    if (!antwoord.ok){
+      console.warn("De bevestigingsmail kon niet meteen weg:", uit.fout || antwoord.status,
+                   "\u2014 de taak bij GitHub pakt 'm straks op.");
+      return;
+    }
+    if (uit.overgeslagen === "geen e-mailadres") melden("Bevestigd. Geen e-mailadres, dus geen mailtje.");
+    else if (uit.naar) melden("Bevestigd. De mail is verstuurd naar " + uit.naar + ".");
+  } catch (fout){
+    console.warn("De bevestigingsmail kon niet meteen weg:", fout,
+                 "\u2014 de taak bij GitHub pakt 'm straks op.");
   }
 }
 

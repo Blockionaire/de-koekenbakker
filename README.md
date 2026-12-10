@@ -276,5 +276,12 @@ bestelling of de mail eruit is, naar welk adres, of waarom het niet lukte.
 Bestellingen die je met de hand invoert krijgen alleen een mailtje als je er een
 e-mailadres bij zet. Bestellingen ouder dan drie weken slaat hij over.
 
+**Meteen in plaats van binnen tien minuten.** In `vercel/` staat een klein functietje dat
+de portal rechtstreeks kan aanroepen; dan is de mail binnen een seconde weg. Het is een
+extraatje: zet je het niet op, dan werkt alles gewoon via de taak hierboven. Hoe je het
+opzet staat in `vercel/README.md`; daarna zet je het adres in
+`bestellingen/firebase-config.js` bij `bevestigingsApi`. Gaat die weg om wat voor reden
+dan ook niet, dan vangt de taak bij GitHub het alsnog op.
+
 Wil je later echt online afrekenen, dan is een betaallink (Mollie, Tikkie) de kleinste stap:
 die kan als extra knop naast "Bestelling versturen".
