@@ -938,7 +938,7 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
         <details><summary data-tekst="vragen-wanneer-worden-mijn-koekjes">Wanneer worden mijn koekjes gebakken?</summary><p><span id="faqBakdag">Elke vrijdag. Bestel je v&oacute;&oacute;r donderdag 22:00, dan zit je in de batch van diezelfde week.</span> Kom je later, dan schuif je door naar de week erop. Je bestelling blijft gewoon staan, ik laat het je weten.</p></details>
         <details><summary data-tekst="vragen-hoe-krijg-ik-mijn">Hoe krijg ik mijn koekjes?</summary><p data-tekst="vragen-ophalen-bij-mij-thuis">Ophalen, bij mij thuis in de Hoeksche Waard. Dat doe je op zaterdagochtend: je kiest bij het bestellen zelf tussen 10:00 en 11:00 of tussen 11:00 en 12:00. Komt dat niet uit? Kies &quot;maakt me niet uit&quot;, dan spreken we samen iets af. Bezorgen doe ik voorlopig even niet.</p></details>
         <details><summary data-tekst="vragen-hoe-en-wanneer-betaal">Hoe en wanneer betaal ik?</summary><p data-tekst="vragen-bij-het-ophalen-contant">Bij het ophalen, contant of met een tikkie. Je hoeft vooraf dus niets over te maken. Het bedrag dat je in je mandje ziet is wat je betaalt. Er komt niets bij.</p></details>
-        <details><summary data-tekst="vragen-krijg-ik-een-bevestiging">Krijg ik een bevestiging?</summary><p>Ja. Zodra je op versturen klikt staat je bestelling op mijn lijst, met een kort bestelnummer dat je meteen in beeld krijgt. Ik bevestig daarna zelf nog even persoonlijk via het telefoonnummer of e-mailadres dat je hebt ingevuld, meestal dezelfde dag. Met dat nummer kun je bij <a href="#volgen" data-tekst="vragen-volg-je-bestelling">Volg je bestelling</a> altijd zien hoe ver ik ben: van bevestigd tot in de oven, ingepakt en opgehaald.</p></details>
+        <details><summary data-tekst="vragen-krijg-ik-een-bevestiging">Krijg ik een bevestiging?</summary><p>Ja, twee keer. Zodra je op versturen klikt staat je bestelling op mijn lijst, met een kort bestelnummer dat je meteen in beeld krijgt. En zodra ik 'm bekijk en goedkeur — meestal nog dezelfde dag — krijg je een mailtje met je besteloverzicht, je bestelnummer en een link om je bestelling te volgen. Met dat nummer kun je bij <a href="#volgen" data-tekst="vragen-volg-je-bestelling">Volg je bestelling</a> altijd zien hoe ver ik ben: van bevestigd tot in de oven, ingepakt en opgehaald.</p></details>
         <details><summary data-tekst="vragen-kan-ik-mijn-bestelling">Kan ik mijn bestelling nog wijzigen of annuleren?</summary><p data-tekst="vragen-tot-het-sluitmoment-op">Tot het sluitmoment op donderdag kan dat altijd. Stuur me even een berichtje met je bestelnummer, dan pas ik het aan. Daarna ligt het deeg al klaar en wordt het lastig.</p></details>
         <details><summary data-tekst="vragen-hoeveel-calorieen-bevat-1">Hoeveel calorieën bevat 1 koekje?</summary><p data-tekst="vragen-ik-laat-mijn-koekjes">Ik laat mijn koekjes niet in een laboratorium doorrekenen, dus ik kan je geen etiket geven. Voor een koekje van 120 gram deeg met roomboter en chocolade kom je ongeveer op <b>500 tot 560 kcal</b> uit, vergelijkbaar met een flinke plak cake. Het is geen tussendoortje voor elke dag, en dat is ook precies de bedoeling: eentje, maar dan wel een goeie.</p></details>
         <details><summary data-tekst="vragen-hoe-lang-blijven-ze">Hoe lang blijven ze goed?</summary><p data-tekst="vragen-op-hun-best-zijn">Op hun best zijn ze de dag zelf. Daarna nog drie dagen prima in een afgesloten trommel. Tien seconden in de magnetron en ze zijn weer als nieuw. Invriezen kan tot drie maanden; laat ze daarna op kamertemperatuur ontdooien.</p></details>
@@ -996,8 +996,9 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
   <section class="bedankt" id="bedankt" hidden>
     <span id="bedanktKoek" aria-hidden="true"></span>
     <h3>Gelukt! Ik heb 'm.</h3>
-    <p>Je bestelling staat op mijn lijst onder nummer <b id="bedanktCode">…</b>. Ik bevestig 'm
-       persoonlijk, meestal nog dezelfde dag, via het contactgegeven dat je hebt ingevuld.</p>
+    <p>Je bestelling staat op mijn lijst onder nummer <b id="bedanktCode">…</b>. Zodra ik 'm
+       bekijk en goedkeur krijg je een mailtje op <b id="bedanktMail">je e-mailadres</b>, met je
+       besteloverzicht en een link om 'm te volgen. Meestal nog dezelfde dag.</p>
     <p class="bedankt-klein" id="bedanktWanneer"></p>
     <p class="bedankt-adres" id="bedanktAdres"></p>
     <p class="bedankt-klein">Bewaar je nummer even. Daarmee zie je bij
@@ -1014,7 +1015,13 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
     <div class="lade-body" id="ladeBody"></div>
     <div class="lade-form">
     <div class="veld"><label for="vNaam">Je naam <em>verplicht</em></label><input id="vNaam" type="text" autocomplete="name" placeholder="Bijv. Joost" required aria-required="true"></div>
-    <div class="veld"><label for="vContact">Telefoon of e-mail <em>verplicht</em></label><input id="vContact" type="text" autocomplete="tel" placeholder="06 – …" required aria-required="true"></div>
+    <div class="veld"><label for="vMail">E-mailadres <em>verplicht</em></label>
+      <input id="vMail" type="email" autocomplete="email" inputmode="email" placeholder="jij@voorbeeld.nl"
+             required aria-required="true">
+      <span class="veldnoot">Hier gaat je bevestiging heen zodra ik je bestelling heb gezien.</span></div>
+    <div class="veld"><label for="vTel">Telefoonnummer</label>
+      <input id="vTel" type="tel" autocomplete="tel" placeholder="06 – …">
+      <span class="veldnoot">Mag je leeg laten. Handig als er op de bakdag iets tussenkomt.</span></div>
     <div class="veld" id="afhaalVeld" hidden>
       <label>Wanneer kom je het ophalen? <em>verplicht</em></label>
       <div class="momenten" id="momenten"></div>
@@ -2144,10 +2151,41 @@ function bestelTekst(code){
     ? ": " + (afhaalmoment === "In overleg" ? "moment nog af te spreken" : (afhaalmoment || "moment volgt"))
     : "");
   t += "\n\nNaam: " + $("#vNaam").value.trim();
-  t += "\nContact: " + $("#vContact").value.trim();
+  t += "\nE-mail: " + $("#vMail").value.trim();
+  const telefoon = $("#vTel").value.trim();
+  if (telefoon) t += "\nTelefoon: " + telefoon;
   const notitie = $("#vNotitie").value.trim();
   if (notitie) t += "\nOpmerking: " + notitie;
   return t;
+}
+
+/* Geen strenge keuring — daar komt alleen maar gedoe van met geldige adressen
+   die er raar uitzien. Dit haalt de typfouten eruit die mensen echt maken:
+   het apenstaartje vergeten, of de punt achter de domeinnaam. */
+const mailKlopt = a => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(a);
+
+// Wat er bij de bestelling komt te staan als contactgegeven: het e-mailadres,
+// en het telefoonnummer erachter als dat is ingevuld.
+function contactRegel(){
+  const mail = $("#vMail").value.trim();
+  const tel = $("#vTel").value.trim();
+  return tel ? mail + " · " + tel : mail;
+}
+
+// Je gegevens blijven op dit apparaat staan, zodat je ze de volgende keer
+// niet opnieuw hoeft in te tikken. Ze gaan nergens anders heen.
+function klantOnthouden(){
+  bewaar("kb-klant", {naam: $("#vNaam").value.trim(),
+                      mail: $("#vMail").value.trim(),
+                      tel: $("#vTel").value.trim()});
+}
+
+function klantInvullen(){
+  const k = lees("kb-klant", null);
+  if (!k || typeof k !== "object") return;
+  if (k.naam && !$("#vNaam").value) $("#vNaam").value = String(k.naam).slice(0, 120);
+  if (k.mail && !$("#vMail").value) $("#vMail").value = String(k.mail).slice(0, 120);
+  if (k.tel && !$("#vTel").value) $("#vTel").value = String(k.tel).slice(0, 40);
 }
 
 function struikel(veld, tekst){
@@ -2167,22 +2205,40 @@ async function bewaarBestelling(code){
   if (kort > 0) regels.push({id: "bundel",
                              naam: ACTIE.aan ? ACTIE.naam : BUNDEL.aantal + " voor " + euroNet(BUNDEL.prijs),
                              aantal: 1, stuk: -kort, gratis: true});
+  const bestelling = {
+    code: code,
+    week: week,
+    status: "nieuw",
+    gemaakt: fx.serverTimestamp(),
+    naam: $("#vNaam").value.trim().slice(0, 120),
+    email: $("#vMail").value.trim().slice(0, 120),
+    telefoon: $("#vTel").value.trim().slice(0, 40),
+    contact: contactRegel().slice(0, 120),
+    notitie: $("#vNotitie").value.trim().slice(0, 600),
+    levering: "Afhalen",
+    moment: String(afhaalmoment || "").slice(0, 120),
+    adres: "",
+    regels: regels,
+    koekjes: n,
+    bedrag: subtotaal()
+  };
   try {
-    await fx.addDoc(fx.collection(db, "koekenbakker", RUIMTE, "bestellingen"), {
-      code: code,
-      week: week,
-      status: "nieuw",
-      gemaakt: fx.serverTimestamp(),
-      naam: $("#vNaam").value.trim().slice(0, 120),
-      contact: $("#vContact").value.trim().slice(0, 120),
-      notitie: $("#vNotitie").value.trim().slice(0, 600),
-      levering: "Afhalen",
-      moment: String(afhaalmoment || "").slice(0, 120),
-      adres: "",
-      regels: regels,
-      koekjes: n,
-      bedrag: subtotaal()
-    });
+    try {
+      await fx.addDoc(fx.collection(db, "koekenbakker", RUIMTE, "bestellingen"), bestelling);
+    } catch (geweigerd){
+      /* De beveiligingsregels bepalen welke velden een bestelling mag hebben.
+         Staan de nieuwste regels nog niet in Firebase, dan kennen ze `email`
+         en `telefoon` nog niet en wordt de bestelling geweigerd. Dan gaat hij
+         alsnog in de oude vorm de deur uit: het e-mailadres staat ook gewoon
+         in de contactregel, dus er raakt niets kwijt. */
+      if ((geweigerd && geweigerd.code) !== "permission-denied") throw geweigerd;
+      console.warn("Firestore kent de velden email/telefoon nog niet \u2014 "
+        + "publiceer de nieuwste beveiligingsregels. De bestelling gaat nu in de oude vorm weg.");
+      const oudeVorm = Object.assign({}, bestelling);
+      delete oudeVorm.email;
+      delete oudeVorm.telefoon;
+      await fx.addDoc(fx.collection(db, "koekenbakker", RUIMTE, "bestellingen"), oudeVorm);
+    }
     // Een turfje op het gekozen afhaalmoment, zodat de site weet wanneer het vol is.
     if (afhaalSlot){
       try {
@@ -2363,7 +2419,15 @@ async function versturen(){
   if (uit.length){ uitverkochtOpruimen(); ververs(); return; }
   if (grensTekst()){ melding("Deze bestelling is te groot, stuur me even een berichtje."); return; }
   if (!$("#vNaam").value.trim()){ struikel($("#vNaam"), "Je naam is verplicht."); return; }
-  if (!$("#vContact").value.trim()){ struikel($("#vContact"), "Een telefoonnummer of e-mailadres is verplicht."); return; }
+  const mailAdres = $("#vMail").value.trim();
+  if (!mailAdres){
+    struikel($("#vMail"), "Vul even je e-mailadres in, daar gaat je bevestiging heen.");
+    return;
+  }
+  if (!mailKlopt(mailAdres)){
+    struikel($("#vMail"), "Dat e-mailadres klopt nog niet helemaal. Kijk je even?");
+    return;
+  }
   if (CONFIG.afhaalKeuze && !afhaalmoment){
     $("#momenten").classList.add("fout");
     $("#momenten").scrollIntoView({block: "nearest"});
@@ -2392,6 +2456,8 @@ async function versturen(){
       bevestigd = code;
       turf({besteld: 1});
       bewaar("kb-code", code);          // zodat je 'm later niet kwijt bent
+      klantOnthouden();
+      $("#bedanktMail").textContent = mailAdres;
       mandje = {};
       bewaar("kb-mandje", mandje);
       ververs();
@@ -2429,7 +2495,7 @@ function overleggen(){
   t += "\n\nKan dat, en welke week zou passen?";
   const naam = $("#vNaam").value.trim();
   if (naam) t += "\n\nNaam: " + naam;
-  const contact = $("#vContact").value.trim();
+  const contact = contactRegel().trim().replace(/^\u00b7\s*/, "");
   if (contact) t += "\nContact: " + contact;
   stuur(t, "Grote bestelling De Koekenbakker", "Je berichtje staat klaar");
 }
@@ -3174,6 +3240,8 @@ function start(){
   verbind();
   $("#jaar").textContent = new Date().getFullYear();
   dealTonen();
+
+  klantInvullen();
 
   // Met een link als dekoekenbakkerzara.nl/?code=K7P2 kom je meteen bij je status uit.
   const uitLink = (new URLSearchParams(location.search).get("code") || "").trim();

@@ -1,0 +1,41 @@
+# De bevestigingsmail naar de klant.
+#
+# Zodra Zara een bestelling in de portal op "Bevestigd" zet, hoort de klant een
+# mailtje te krijgen. GitHub kan niet reageren op een wijziging in Firestore, dus
+# kijkt deze taak er overdag elke tien minuten zelf even op. In de praktijk zit
+# er daardoor een paar minuten tussen het bevestigen en het mailtje.
+#
+# 's Nachts draait hij niet: dan gaat er toch niemand bestellingen zitten
+# bevestigen, en niemand zit te wachten op post om drie uur 's nachts. Wat je
+# 's avonds laat bevestigt gaat de volgende ochtend weg.
+#
+# Hij gebruikt dezelfde secrets als het weekbericht; er hoeft dus niets nieuws
+# te worden ingesteld.
+name: Bevestigingsmail
+
+on:
+  schedule:
+    # elke tien minuten, van een uur of zeven 's ochtends tot een uur of elf
+    # 's avonds Nederlandse tijd (GitHub rekent in UTC en kent geen zomertijd)
+    - cron: "*/10 5-21 * * *"
+  workflow_dispatch:        # met de hand draaien kan ook
+
+# Twee rondes tegelijk zouden dezelfde bestelling allebei kunnen pakken.
+concurrency:
+  group: bevestigingsmail
+  cancel-in-progress: false
+
+jobs:
+  versturen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet requests google-auth
+      - run: python scripts/bevestigingsmail.py
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MAIL_AFZENDER: ${{ secrets.MAIL_AFZENDER }}
+          MAIL_WACHTWOORD: ${{ secrets.MAIL_WACHTWOORD }}

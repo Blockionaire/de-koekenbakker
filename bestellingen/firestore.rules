@@ -21,7 +21,11 @@
      - Jij mag zelf ook bestellingen toevoegen en bewerken in de portal,
        bijvoorbeeld voor wat er mondeling of via Instagram binnenkomt.
      - Een bestelling moet er ook uitzien als een bestelling: een naam,
-       een contactgegeven, hooguit 40 koekjes en status "nieuw".
+       een e-mailadres waar de bevestiging heen kan, hooguit 40 koekjes
+       en status "nieuw". Een telefoonnummer mag erbij, maar hoeft niet.
+     - Het e-mailadres en het telefoonnummer kan alleen jij lezen; in het
+       volgstandje op bestelnummer, dat iedereen mag opvragen, staan ze
+       met opzet niet.
      - Bij elke bestelling hoort een los standje op bestelnummer, zodat
        een klant met zijn eigen nummer kan zien waar zijn koekjes zijn.
        Daar staat alleen de stap in waar hij is, plus een voornaam om
@@ -74,11 +78,14 @@ service cloud.firestore {
       function geldigeBestelling() {
         let d = request.resource.data;
         return d.keys().hasOnly(['code', 'week', 'status', 'gemaakt', 'naam', 'contact',
-                                 'notitie', 'levering', 'moment', 'adres', 'regels',
-                                 'koekjes', 'bedrag'])
+                                 'email', 'telefoon', 'notitie', 'levering', 'moment',
+                                 'adres', 'regels', 'koekjes', 'bedrag'])
           && d.status == 'nieuw'
           && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 120
           && d.contact is string && d.contact.size() > 0 && d.contact.size() <= 120
+          && d.email is string && d.email.size() >= 5 && d.email.size() <= 120
+          && d.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$')
+          && (!('telefoon' in d) || (d.telefoon is string && d.telefoon.size() <= 40))
           && d.week is string && d.week.size() <= 10
           && d.code is string && d.code.size() <= 8
           && d.levering in ['Afhalen', 'Bezorgen']

@@ -67,9 +67,11 @@ logica). Open 'm lokaal met dubbelklikken of zet 'm op GitHub Pages.
   en de plaatshoudertekst weg zodra de eerste reacties binnen zijn.
 - **Vragenlijst** met de veelgestelde vragen.
 - **Mandje** — schuift open vanaf de rechterkant, onthoudt zichzelf tussen bezoeken
-  (localStorage) en zet de bestelling klaar als berichtje. Naam en telefoon/e-mail zijn
-  verplicht; ontbreekt er iets, dan springt het veld in het rood en gaat de bestelling
-  niet weg.
+  (localStorage) en zet de bestelling klaar als berichtje. Naam en e-mailadres zijn
+  verplicht, een telefoonnummer mag erbij; ontbreekt er iets, dan springt het veld in het
+  rood en gaat de bestelling niet weg. Het adres wordt kort nagekeken op de typfouten die
+  mensen echt maken. Je gegevens blijven op je eigen apparaat staan, zodat je ze de
+  volgende keer niet opnieuw hoeft in te tikken.
 - **Afhaalmoment** — bestellen gaat altijd op afhalen; je kiest een tijdslot op
   zaterdagochtend (met de datum erbij), of "maakt me niet uit". Bezorgen zit er voorlopig
   niet in. Wil je er een dag bij, zet die er dan bij in `afhaalmomenten`: `dagNr` 5 is
@@ -253,6 +255,26 @@ Twee uitzonderingen, allebei met opzet:
 > Zara krijgt een melding zodra er een bestelling binnenkomt — die zet ze zelf aan in de
 > portal — en elke donderdag om 20:00 een mail met het bakbriefje en alle bestellingen van
 > die week.
+
+### De bevestigingsmail naar de klant
+
+Zet je een bestelling in de portal op **Bevestigd**, dan krijgt de klant vanzelf een mailtje:
+bedankt, Zara heeft 'm goedgekeurd, met het besteloverzicht, het bestelnummer, het
+ophaalmoment met adres en een knop naar de besteltracker.
+
+Dat doet `scripts/bevestigingsmail.py`, dat overdag elke tien minuten draait bij GitHub
+Actions (`.github/workflows/bevestigingsmail.yml`). GitHub kan niet reageren op een
+wijziging in Firestore, dus kijkt die taak er zelf op; er zit dus een paar minuten tussen
+het bevestigen en het mailtje. 's Nachts draait hij niet — wat je laat bevestigt gaat de
+volgende ochtend weg.
+
+Hij gebruikt dezelfde secrets als het weekbericht (`FIREBASE_SA`, `MAIL_AFZENDER`,
+`MAIL_WACHTWOORD`), dus er hoeft niets nieuws te worden ingesteld. Dubbel kan niet: na het
+versturen komt er `mailVerstuurd` bij de bestelling te staan. In de portal zie je bij elke
+bestelling of de mail eruit is, naar welk adres, of waarom het niet lukte.
+
+Bestellingen die je met de hand invoert krijgen alleen een mailtje als je er een
+e-mailadres bij zet. Bestellingen ouder dan drie weken slaat hij over.
 
 Wil je later echt online afrekenen, dan is een betaallink (Mollie, Tikkie) de kleinste stap:
 die kan als extra knop naast "Bestelling versturen".

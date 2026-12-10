@@ -304,6 +304,8 @@ main{padding:18px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16
 .staaf .baan i.niks{background:var(--zand)}
 .staaf b{font-family:var(--kop);font-weight:700;font-size:.72rem;font-variant-numeric:tabular-nums}
 .staaf .dag{font-size:.64rem;color:var(--zacht);text-transform:uppercase;letter-spacing:.04em}
+.gegevens a{color:var(--karamel-diep)}
+.mailfout{color:var(--rood, #B3261E)}
 .balkrij{display:grid;grid-template-columns:7.5rem 1fr auto;gap:10px;align-items:center;
   padding:7px 0;font-size:.92rem}
 .balkrij .baan{height:10px;background:var(--zand);border-radius:99px;overflow:hidden}
@@ -440,9 +442,11 @@ main{padding:18px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16
     <div class="venster-body">
       <div class="veld"><label for="fNaam">Naam</label><input id="fNaam" type="text" placeholder="Van wie is de bestelling?"></div>
       <div class="tweeluik">
-        <div class="veld"><label for="fContact">Telefoon of e-mail</label><input id="fContact" type="text"></div>
-        <div class="veld"><label for="fKanaal">Hoe binnengekomen</label><select id="fKanaal"></select></div>
+        <div class="veld"><label for="fMail">E-mailadres</label><input id="fMail" type="email"
+          placeholder="Voor de bevestigingsmail"></div>
+        <div class="veld"><label for="fTel">Telefoon</label><input id="fTel" type="tel"></div>
       </div>
+      <div class="veld"><label for="fKanaal">Hoe binnengekomen</label><select id="fKanaal"></select></div>
       <div class="veld">
         <label>Afhalen of bezorgen</label>
         <div class="schakelaars" id="fLevering">
@@ -1443,6 +1447,16 @@ function tijdKort(ts){
   return new Date(ts.seconds * 1000).toLocaleString("nl-NL", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
 }
 
+/* Hetzelfde, maar dan voor een tijd die als tekst is opgeschreven. De taak die
+   de bevestigingsmail verstuurt zet er een gewone datum neer, geen stempel van
+   Firestore. */
+function tijdstipKort(tekst){
+  const d = new Date(String(tekst || ""));
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleString("nl-NL", {weekday: "short", day: "numeric", month: "short",
+                                    hour: "2-digit", minute: "2-digit"});
+}
+
 // Het berichtje dat je aan een klant stuurt. Het bestelnummer staat erin, en
 // de link waarmee diegene zelf kan volgen hoe ver zijn koekjes zijn — zo raakt
 // niemand dat nummer meer kwijt: het staat gewoon in zijn eigen gesprek.
@@ -1462,20 +1476,33 @@ function bevestigTekst(b){
   return t;
 }
 
+/* De knoppen om zelf contact op te nemen. Een bestelling van de website heeft
+   het e-mailadres en het telefoonnummer apart; bij oudere bestellingen en bij
+   wat je met de hand invoert staat alles nog in één contactregel, dus daar
+   halen we het er zelf uit. */
 function contactLink(b){
-  const c = String((b && b.contact) || "").trim();
-  if (!c) return "";
+  if (!b) return "";
+  const c = String(b.contact || "").trim();
+  const delen = c.split(/\s*·\s*/);
+  const mail = String(b.email || delen.filter(d => d.indexOf("@") > -1)[0] || "").trim();
+  const tel = String(b.telefoon || delen.filter(d => d.indexOf("@") === -1 && /[0-9]/.test(d))[0] || "").trim();
+  if (!mail && !tel) return "";
+
   const tekst = encodeURIComponent(bevestigTekst(b));
-  if (c.indexOf("@") > -1){
-    return '<a class="knop knop--stil knop--klein" href="mailto:' + veilig(c)
+  let uit = "";
+  if (mail){
+    uit += '<a class="knop knop--stil knop--klein" href="mailto:' + veilig(mail)
       + '?subject=' + encodeURIComponent("Je bestelling bij De Koekenbakker (" + (b.code || "") + ")")
       + '&body=' + tekst + '">Mailen</a>';
   }
-  const nummer = c.replace(/[^0-9+]/g, "");
-  const wa = nummer.replace(/^0/, "31").replace(/\+/g, "");
-  return '<a class="knop knop--stil knop--klein" href="tel:' + veilig(nummer) + '">Bellen</a>'
-       + '<a class="knop knop--stil knop--klein" href="https://wa.me/' + veilig(wa)
-       + '?text=' + tekst + '" target="_blank" rel="noopener">WhatsApp</a>';
+  if (tel){
+    const nummer = tel.replace(/[^0-9+]/g, "");
+    const wa = nummer.replace(/^0/, "31").replace(/\+/g, "");
+    uit += '<a class="knop knop--stil knop--klein" href="tel:' + veilig(nummer) + '">Bellen</a>'
+         + '<a class="knop knop--stil knop--klein" href="https://wa.me/' + veilig(wa)
+         + '?text=' + tekst + '" target="_blank" rel="noopener">WhatsApp</a>';
+  }
+  return uit;
 }
 
 const VOLGLINK = "https://dekoekenbakkerzara.nl/?code=";
@@ -1483,7 +1510,8 @@ const VOLGLINK = "https://dekoekenbakkerzara.nl/?code=";
 // Alles waarin we zoeken, als één doorzoekbare regel tekst.
 function zoekTekst(b){
   const regels = (b.regels || []).map(r => r.naam || "").join(" ");
-  return [b.naam, b.code, b.contact, b.adres, b.moment, b.notitie, kanaalVan(b), regels, statusNaam(b)]
+  return [b.naam, b.code, b.contact, b.email, b.telefoon, b.adres, b.moment, b.notitie,
+          kanaalVan(b), regels, statusNaam(b)]
     .join(" ").toLowerCase();
 }
 
@@ -1556,7 +1584,8 @@ function tekenLijst(){
           + (open
             ? '<div class="details">'
               + '<div class="regels">' + regels + '</div>'
-              + '<div class="gegevens"><b>Contact</b><span>' + veilig(b.contact || "—") + '</span></div>'
+              + contactRegels(b)
+              + mailRegel(b)
               + '<div class="gegevens"><b>' + (b.levering === "Bezorgen" ? "Bezorgen" : "Afhalen") + '</b><span>'
                 + veilig(b.levering === "Bezorgen" ? (b.adres || "adres volgt") : (b.moment || "moment nog af te spreken")) + '</span></div>'
               + (b.notitie ? '<div class="notitie">' + veilig(b.notitie) + '</div>' : "")
@@ -1565,6 +1594,49 @@ function tekenLijst(){
             : "")
           + '</article>';
       }).join("");
+}
+
+/* Het e-mailadres en het telefoonnummer, elk op een eigen regel. Oudere
+   bestellingen hebben die velden niet; daar staat alles nog in één
+   contactregel, dus die laten we dan gewoon zien zoals hij is. */
+function contactRegel(mail, tel){
+  const m = String(mail || "").trim(), t = String(tel || "").trim();
+  return t ? (m ? m + " \u00b7 " + t : t) : m;
+}
+
+function contactRegels(b){
+  if (!b.email && !b.telefoon){
+    return '<div class="gegevens"><b>Contact</b><span>' + veilig(b.contact || "\u2014") + '</span></div>';
+  }
+  let uit = "";
+  if (b.email){
+    uit += '<div class="gegevens"><b>E-mail</b><span><a href="mailto:' + veilig(b.email) + '">'
+         + veilig(b.email) + '</a></span></div>';
+  }
+  if (b.telefoon){
+    uit += '<div class="gegevens"><b>Telefoon</b><span><a href="tel:'
+         + veilig(b.telefoon.replace(/\s/g, "")) + '">' + veilig(b.telefoon) + '</a></span></div>';
+  }
+  return uit;
+}
+
+/* Hoe het met de bevestigingsmail staat. Die gaat vanzelf de deur uit zodra
+   een bestelling op Bevestigd staat; een taak bij GitHub kijkt daar elke tien
+   minuten op. Hier zie je of hij al weg is. */
+function mailRegel(b){
+  if (b.status === "nieuw" || b.status === "geannuleerd") return "";
+  let tekst;
+  if (b.mailFout){
+    tekst = '<span class="mailfout">Versturen lukte niet: ' + veilig(b.mailFout) + '</span>';
+  } else if (b.mailVerstuurd){
+    tekst = "Verstuurd " + (tijdstipKort(b.mailVerstuurd) || "zojuist")
+          + (b.mailNaar ? " naar " + veilig(b.mailNaar) : "");
+  } else if (!b.email){
+    tekst = "Geen e-mailadres bij deze bestelling, dus er gaat niets uit.";
+  } else {
+    tekst = "Staat klaar, gaat binnen tien minuten weg.";
+  }
+  return '<div class="gegevens"><b>Bevestigingsmail</b><span>' + tekst + '</span></div>';
 }
 
 function knoppenVoor(b){
@@ -1665,7 +1737,8 @@ function openFormulier(id){
     });
     $("#formTitel").textContent = "Bestelling bewerken";
     $("#fNaam").value = bestaande.naam || "";
-    $("#fContact").value = bestaande.contact || "";
+    $("#fMail").value = bestaande.email || "";
+    $("#fTel").value = bestaande.telefoon || "";
     $("#fKanaal").value = kanaalVan(bestaande);
     $("#fStatus").value = bestaande.status || "nieuw";
     $("#fMoment").value = bestaande.moment || "";
@@ -1674,7 +1747,7 @@ function openFormulier(id){
     $("#formVerwijder").hidden = false;
   } else {
     $("#formTitel").textContent = "Nieuwe bestelling";
-    ["#fNaam", "#fContact", "#fMoment", "#fAdres", "#fNotitie"].forEach(v => $(v).value = "");
+    ["#fNaam", "#fMail", "#fTel", "#fMoment", "#fAdres", "#fNotitie"].forEach(v => $(v).value = "");
     $("#fKanaal").value = "Mondeling";       // via de website komt hij vanzelf binnen
     $("#fStatus").value = "bevestigd";       // zelf opgeschreven betekent meestal: al afgesproken
     $("#formVerwijder").hidden = true;
@@ -1720,7 +1793,9 @@ async function formulierOpslaan(){
   const levering = formulier.levering;
   const velden = {
     naam: naam.slice(0, 120),
-    contact: $("#fContact").value.trim().slice(0, 120),
+    email: $("#fMail").value.trim().slice(0, 120),
+    telefoon: $("#fTel").value.trim().slice(0, 40),
+    contact: contactRegel($("#fMail").value, $("#fTel").value).slice(0, 120),
     kanaal: $("#fKanaal").value,
     status: status,
     levering: levering,
