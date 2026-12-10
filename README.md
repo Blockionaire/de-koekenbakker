@@ -274,7 +274,10 @@ versturen komt er `mailVerstuurd` bij de bestelling te staan. In de portal zie j
 bestelling of de mail eruit is, naar welk adres, of waarom het niet lukte.
 
 Bestellingen die je met de hand invoert krijgen alleen een mailtje als je er een
-e-mailadres bij zet. Bestellingen ouder dan drie weken slaat hij over.
+e-mailadres bij zet. Bestellingen ouder dan drie weken slaat hij over, en bestellingen van
+voor 10 december 2026 — de dag dat de bevestigingsmail er kwam — helemaal. Anders zouden
+klanten van daarvoor ineens een bevestiging krijgen voor koekjes die ze allang hebben
+opgehaald. Die datum staat als `MAIL_VANAF` in het script.
 
 **Meteen in plaats van binnen tien minuten.** In `vercel/` staat een klein functietje dat
 de portal rechtstreeks kan aanroepen; dan is de mail binnen een seconde weg. Het is een

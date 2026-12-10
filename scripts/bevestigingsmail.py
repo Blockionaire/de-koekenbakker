@@ -50,6 +50,11 @@ HIER = ZoneInfo("Europe/Amsterdam")
 # sturen. Zo kan een oude bestelling die ooit op Bevestigd is blijven staan
 # nooit alsnog een bericht uit het niets veroorzaken.
 MAX_DAGEN = int(os.environ.get("MAX_DAGEN", "21"))
+# En een vaste ondergrens: bestellingen van voor de dag dat deze taak bestond
+# krijgen nooit meer een mailtje. Toen was er nog geen bevestigingsmail, dus
+# wie toen besteld heeft is allang geholpen en zou zich alleen maar afvragen
+# waar dat bericht ineens vandaan komt.
+VANAF = os.environ.get("MAIL_VANAF", "2026-12-10")
 # En hoeveel er per keer weggaan. Meer dan dit is nooit normaal, dus dan is er
 # iets anders aan de hand en stoppen we liever even.
 MAX_PER_KEER = int(os.environ.get("MAX_PER_KEER", "15"))
@@ -295,6 +300,9 @@ def main():
     print("%d bevestigde bestellingen gevonden." % len(rij))
 
     grens = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=MAX_DAGEN)
+    begin = tijd_van(VANAF + "T00:00:00")
+    if begin > grens:
+        grens = begin
     weg, fout = 0, 0
 
     for b in rij:
@@ -308,7 +316,8 @@ def main():
             print("%s: %r ziet er niet uit als een e-mailadres, overgeslagen." % (code, adres))
             continue
         if tijd_van(b.get("_tijd")) < grens:
-            print("%s: ouder dan %d dagen, die laat ik met rust." % (code, MAX_DAGEN))
+            print("%s: van voor %s of ouder dan %d dagen, die laat ik met rust."
+                  % (code, grens.date().isoformat(), MAX_DAGEN))
             continue
         if weg >= MAX_PER_KEER:
             print("Grens van %d mailtjes bereikt, de rest gaat de volgende ronde." % MAX_PER_KEER)
