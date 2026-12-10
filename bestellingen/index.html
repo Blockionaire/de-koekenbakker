@@ -3543,16 +3543,50 @@ document.addEventListener("input", function(e){
   }
 });
 
+/* Wat er misging, in gewone taal. Een fout van Firebase heeft een code; alles
+   wat daar niet vandaan komt — geen bereik, de verbinding nog niet klaar —
+   heeft die niet. Dan stond hier "Inloggen lukte niet: undefined", en daar kom
+   je niet verder mee. */
+const INLOGFOUTEN = {
+  "auth/invalid-credential": "Dat e-mailadres en wachtwoord passen niet bij elkaar.",
+  "auth/wrong-password": "Dat e-mailadres en wachtwoord passen niet bij elkaar.",
+  "auth/user-not-found": "Dat e-mailadres en wachtwoord passen niet bij elkaar.",
+  "auth/invalid-email": "Dat e-mailadres klopt niet helemaal.",
+  "auth/user-disabled": "Dit account staat uit.",
+  "auth/too-many-requests": "Te vaak achter elkaar geprobeerd. Wacht even en probeer het nog eens.",
+  "auth/network-request-failed": "Geen verbinding. Kijk even of je internet hebt en probeer het nog eens."
+};
+
+function inlogFoutTekst(fout){
+  const code = fout && fout.code;
+  if (code && INLOGFOUTEN[code]) return INLOGFOUTEN[code];
+  const wat = code || (fout && fout.message) || "";
+  return wat
+    ? "Inloggen lukte niet: " + wat
+    : "Inloggen lukte niet. Ververs de pagina en probeer het nog eens.";
+}
+
 $("#inlogForm").addEventListener("submit", async function(e){
   e.preventDefault();
   $("#inlogFout").hidden = true;
+  // Zonder verbinding met Firebase heeft inloggen geen zin, en zonder deze
+  // regel liep het stuk op een foutmelding die niets zei.
+  if (!fa || !auth){
+    $("#inlogFout").textContent = "De verbinding met de database is nog niet klaar. "
+      + "Ververs de pagina en probeer het zo nog eens.";
+    $("#inlogFout").hidden = false;
+    return;
+  }
+  const knop = $("#inlogKnop");
+  knop.disabled = true;
   try {
     await fa.signInWithEmailAndPassword(auth, $("#iMail").value.trim(), $("#iWw").value);
   } catch (fout){
-    $("#inlogFout").textContent = fout.code === "auth/invalid-credential"
-      ? "Dat e-mailadres en wachtwoord passen niet bij elkaar."
-      : "Inloggen lukte niet: " + fout.code;
+    console.warn("Inloggen mislukt:", fout);
+    $("#inlogFout").textContent = inlogFoutTekst(fout);
     $("#inlogFout").hidden = false;
+  } finally {
+    knop.disabled = false;
   }
 });
 
@@ -3718,7 +3752,11 @@ document.addEventListener("click", function(e){
 
 start().catch(function(fout){
   console.error(fout);
-  $("#inlogUitleg").textContent = "Er ging iets mis bij het opstarten: " + fout.message;
+  const netwerk = /import|fetch|network|Failed/i.test(String(fout && fout.message));
+  $("#inlogUitleg").textContent = netwerk
+    ? "De verbinding met de database kon niet geladen worden. Kijk even of je internet "
+      + "hebt en ververs de pagina."
+    : "Er ging iets mis bij het opstarten: " + (fout && fout.message ? fout.message : fout);
 });
 </script>
 </body>
