@@ -48,5 +48,5 @@ window.KOEKENBAKKER_PORTAL_CONFIG = {
 
      Laat je het leeg, dan blijft alles gewoon werken — alleen duurt het
      dan een paar minuten langer. */
-  bevestigingsApi: "",
+  bevestigingsApi: "https://de-koekenbakker-vercel.vercel.app/api/bevestiging",
 };
