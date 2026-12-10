@@ -191,15 +191,16 @@ def bouw_bericht(b):
         moment = b.get("moment") or ""
         wanneer = ("<b>%s</b>" % veilig(moment)) if moment and moment != "In overleg" \
             else "een moment dat we samen afspreken"
-        waar = "Ophalen doe je %s bij Zara thuis:<br>%s" % (wanneer, veilig(OPHAALADRES))
+        waar = "Ophalen doe je %s bij mij thuis:<br>%s" % (wanneer, veilig(OPHAALADRES))
 
     onderwerp = "Je bestelling is bevestigd · %s" % code
 
     html = """<div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;
   background:%(papier)s;color:%(inkt)s;padding:26px;border-radius:16px">
   <h1 style="font-size:23px;margin:0 0 6px">Bedankt voor je bestelling!</h1>
-  <p style="margin:0 0 18px;font-size:15px;line-height:1.55">%(hoi)s Zara heeft je bestelling
-    bekeken en goedgekeurd. Ze staat genoteerd en gaat op de bakdag vers de oven in.</p>
+  <p style="margin:0 0 18px;font-size:15px;line-height:1.55">%(hoi)s Ik heb je bestelling
+    gezien en goedgekeurd. Op de bakdag draai ik je koekjes met de hand en bak ik ze dezelfde
+    dag nog, zodat ze vers zijn als je ze ophaalt.</p>
 
   <div style="background:%(zand)s;border-radius:12px;padding:14px 16px;margin-bottom:20px">
     <div style="font-size:13px;color:%(zacht)s;text-transform:uppercase;letter-spacing:.08em">Je bestelnummer</div>
@@ -226,14 +227,14 @@ def bouw_bericht(b):
     <a href="%(site)s/#volgen" style="color:%(karamel)s">Volg je bestelling</a> op de website.</p>
 
   <p style="color:%(zacht)s;font-size:13px;margin-top:18px">
-    Klopt er iets niet? Antwoord gewoon op dit mailtje, dan kijkt Zara ernaar.</p>
+    Klopt er iets niet? Antwoord gewoon op dit mailtje, dan kijk ik ernaar.</p>
 </div>""" % {"papier": KLEUR["papier"], "inkt": KLEUR["inkt"], "karamel": KLEUR["karamel"],
              "zacht": KLEUR["zacht"], "zand": KLEUR["zand"],
              "hoi": hoi, "code": veilig(code), "regels": "".join(regels),
              "totaal": euro(bedrag), "waar": waar, "link": link, "site": SITE}
 
     plat = [hoi.replace("&amp;", "&"), "",
-            "Zara heeft je bestelling bekeken en goedgekeurd. Bedankt!",
+            "Ik heb je bestelling gezien en goedgekeurd. Bedankt!",
             "", "Bestelnummer: %s" % code, "", "JE BESTELLING"]
     for r in b.get("regels") or []:
         aantal = r.get("aantal") or 1

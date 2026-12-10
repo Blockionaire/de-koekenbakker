@@ -142,7 +142,7 @@ function bouwBericht(b){
     const moment = b.moment || "";
     const wanneer = (moment && moment !== "In overleg")
       ? "<b>" + veilig(moment) + "</b>" : "een moment dat we samen afspreken";
-    waar = "Ophalen doe je " + wanneer + " bij Zara thuis:<br>" + veilig(OPHAALADRES);
+    waar = "Ophalen doe je " + wanneer + " bij mij thuis:<br>" + veilig(OPHAALADRES);
   }
 
   const onderwerp = "Je bestelling is bevestigd · " + code;
@@ -150,8 +150,9 @@ function bouwBericht(b){
   const html = `<div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;
   background:${KLEUR.papier};color:${KLEUR.inkt};padding:26px;border-radius:16px">
   <h1 style="font-size:23px;margin:0 0 6px">Bedankt voor je bestelling!</h1>
-  <p style="margin:0 0 18px;font-size:15px;line-height:1.55">${hoi} Zara heeft je bestelling
-    bekeken en goedgekeurd. Ze staat genoteerd en gaat op de bakdag vers de oven in.</p>
+  <p style="margin:0 0 18px;font-size:15px;line-height:1.55">${hoi} Ik heb je bestelling
+    gezien en goedgekeurd. Op de bakdag draai ik je koekjes met de hand en bak ik ze dezelfde
+    dag nog, zodat ze vers zijn als je ze ophaalt.</p>
 
   <div style="background:${KLEUR.zand};border-radius:12px;padding:14px 16px;margin-bottom:20px">
     <div style="font-size:13px;color:${KLEUR.zacht};text-transform:uppercase;letter-spacing:.08em">Je bestelnummer</div>
@@ -178,11 +179,11 @@ function bouwBericht(b){
     <a href="${SITE}/#volgen" style="color:${KLEUR.karamel}">Volg je bestelling</a> op de website.</p>
 
   <p style="color:${KLEUR.zacht};font-size:13px;margin-top:18px">
-    Klopt er iets niet? Antwoord gewoon op dit mailtje, dan kijkt Zara ernaar.</p>
+    Klopt er iets niet? Antwoord gewoon op dit mailtje, dan kijk ik ernaar.</p>
 </div>`;
 
   const plat = [voornaam ? "Hoi " + voornaam + "!" : "Hoi!", "",
-    "Zara heeft je bestelling bekeken en goedgekeurd. Bedankt!", "",
+    "Ik heb je bestelling gezien en goedgekeurd. Bedankt!", "",
     "Bestelnummer: " + code, "", "JE BESTELLING"];
   (b.regels || []).forEach(function(r){
     const aantal = r.aantal || 1;
