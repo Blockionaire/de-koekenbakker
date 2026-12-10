@@ -167,11 +167,13 @@ def bouw_bericht(b):
         bedrag = aantal * (r.get("stuk") or 0)
         totaal += bedrag
         naam = veilig(r.get("naam") or r.get("id"))
-        if r.get("gratis"):
-            wat, prijs = "%d× %s" % (aantal, naam), "gratis"
-        elif bedrag < 0 or r.get("id") == "bundel":
-            # de combideal of een actie: dat is korting, geen koekje
+        # Eerst de korting. De webshop schrijft de combideal weg met gratis=True,
+        # dus die vlag mag hier niet voorgaan — anders stond er "1× 4 voor
+        # € 12 — gratis" en klopte het totaal eronder niet met de regels.
+        if bedrag < 0 or r.get("id") == "bundel":
             wat, prijs = "Korting · %s" % naam, "− " + euro(abs(bedrag))
+        elif r.get("gratis"):
+            wat, prijs = "%d× %s" % (aantal, naam), "gratis"
         else:
             wat, prijs = "%d× %s" % (aantal, naam), euro(bedrag)
         regels.append(
@@ -237,10 +239,10 @@ def bouw_bericht(b):
         aantal = r.get("aantal") or 1
         som = aantal * (r.get("stuk") or 0)
         naam = r.get("naam") or r.get("id")
-        if r.get("gratis"):
-            plat.append("  %d× %s — gratis" % (aantal, naam))
-        elif som < 0 or r.get("id") == "bundel":
+        if som < 0 or r.get("id") == "bundel":
             plat.append("  Korting · %s — -%s" % (naam, euro(abs(som))))
+        elif r.get("gratis"):
+            plat.append("  %d× %s — gratis" % (aantal, naam))
         else:
             plat.append("  %d× %s — %s" % (aantal, naam, euro(som)))
     plat += ["  Totaal: %s" % euro(bedrag), ""]

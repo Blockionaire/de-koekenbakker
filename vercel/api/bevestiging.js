@@ -118,11 +118,13 @@ function bouwBericht(b){
     totaal += bedrag;
     const naam = veilig(r.naam || r.id);
     let wat, prijs;
-    if (r.gratis){
-      wat = aantal + "× " + naam; prijs = "gratis";
-    } else if (bedrag < 0 || r.id === "bundel"){
-      // de combideal of een actie: dat is korting, geen koekje
+    /* Eerst de korting. De webshop schrijft de combideal weg met gratis:true,
+       dus die vlag mag hier niet voorgaan — anders stond er "1× 4 voor € 12
+       — gratis" en klopte het totaal eronder niet met de regels erboven. */
+    if (bedrag < 0 || r.id === "bundel"){
       wat = "Korting · " + naam; prijs = "− " + euro(Math.abs(bedrag));
+    } else if (r.gratis){
+      wat = aantal + "× " + naam; prijs = "gratis";
     } else {
       wat = aantal + "× " + naam; prijs = euro(bedrag);
     }
@@ -186,8 +188,8 @@ function bouwBericht(b){
     const aantal = r.aantal || 1;
     const som = aantal * (r.stuk || 0);
     const naam = r.naam || r.id;
-    if (r.gratis) plat.push("  " + aantal + "× " + naam + " — gratis");
-    else if (som < 0 || r.id === "bundel") plat.push("  Korting · " + naam + " — -" + euro(Math.abs(som)));
+    if (som < 0 || r.id === "bundel") plat.push("  Korting · " + naam + " — -" + euro(Math.abs(som)));
+    else if (r.gratis) plat.push("  " + aantal + "× " + naam + " — gratis");
     else plat.push("  " + aantal + "× " + naam + " — " + euro(som));
   });
   plat.push("  Totaal: " + euro(bedrag), "");
