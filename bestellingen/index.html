@@ -156,6 +156,7 @@ main{padding:18px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16
 .regels{display:grid;gap:5px}
 .regels div{display:flex;justify-content:space-between;gap:12px;font-size:.94rem}
 .regels .gratis{color:var(--groen);font-weight:600}
+.regels .korting{color:var(--karamel-diep);font-weight:600}
 .gegevens{display:grid;gap:4px;font-size:.92rem}
 .gegevens b{font-family:var(--kop);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--zacht)}
 .notitie{background:var(--zand);border-radius:12px;padding:10px 12px;font-size:.92rem}
@@ -1574,10 +1575,7 @@ function tekenLijst(){
     ? '<p class="leeg">' + (zoek ? "Niets gevonden." : "Geen bestellingen in deze selectie.") + '</p>'
     : lijst.map(function(b){
         const open = opengeklapt.has(b.id);
-        const regels = (b.regels || []).map(function(r){
-          return '<div><span class="' + (r.gratis ? "gratis" : "") + '">' + (r.aantal || 1) + '× ' + veilig(r.naam) + '</span>'
-            + '<span>' + (r.gratis ? "gratis" : euro((r.aantal || 1) * (r.stuk || 0))) + '</span></div>';
-        }).join("");
+        const regels = (b.regels || []).map(regelInKaart).join("");
         return '<article class="bestelling' + (b.status === "nieuw" ? " is-nieuw" : "") + '">'
           + '<button class="bestelkop" data-klap="' + b.id + '" type="button">'
           +   '<div><h4><span class="chip chip--' + b.status + '">' + statusNaam(b) + '</span>'
@@ -1646,6 +1644,28 @@ function mailRegel(b){
     tekst = "Staat klaar, gaat binnen tien minuten weg.";
   }
   return '<div class="gegevens"><b>Bevestigingsmail</b><span>' + tekst + '</span></div>';
+}
+
+/* Een regel van een bestelling, zoals hij in de kaart komt te staan.
+
+   De webshop schrijft de combideal weg als een regel met gratis=true en een
+   bedrag eronder nul. Keken we eerst naar die vlag, dan stond er "1× 4 voor
+   € 12 — gratis" terwijl de koekjes erboven op € 13,00 kwamen en het totaal
+   op € 12,00. Dat telt niet op. Korting gaat daarom voor. */
+function regelInKaart(r){
+  const aantal = r.aantal || 1;
+  const bedrag = aantal * (r.stuk || 0);
+  const naam = veilig(r.naam || r.id);
+  let soort, wat, prijs;
+  if (bedrag < 0 || r.id === "bundel"){
+    soort = "korting"; wat = "Korting · " + naam; prijs = "− " + euro(Math.abs(bedrag));
+  } else if (r.gratis){
+    soort = "gratis"; wat = aantal + "× " + naam; prijs = "gratis";
+  } else {
+    soort = ""; wat = aantal + "× " + naam; prijs = euro(bedrag);
+  }
+  return '<div><span class="' + soort + '">' + wat + '</span>'
+    + '<span class="' + soort + '">' + prijs + '</span></div>';
 }
 
 function knoppenVoor(b){
@@ -1737,6 +1757,11 @@ function openFormulier(id){
     formulier.id = bestaande.id;
     formulier.levering = bestaande.levering === "Bezorgen" ? "Bezorgen" : "Afhalen";
     (bestaande.regels || []).forEach(function(r){
+      /* De kortingregel is geen koekje. Hij wordt bij het opslaan opnieuw
+         uitgerekend, dus hier moeten we hem overslaan — anders telde hij
+         als een weggegeven koekje en kreeg de bestelling er bij elke keer
+         bewerken eentje bij. */
+      if (r.id === "bundel" || (r.aantal || 1) * (r.stuk || 0) < 0) return;
       if (r.gratis){
         formulier.gratisAantal += (r.aantal || 1);
         if (KOEKJES[r.id]) formulier.gratisSoort = r.id;
