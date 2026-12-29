@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verse koekjes bestellen in Oud-Beijerland · De Koekenbakker</title>
-<meta name="description" content="Handgebakken koekjes uit Oud-Beijerland: Oreo, Stroopwafel, Lotus Biscoff en Chocolate chip. Elke vrijdag vers uit de oven, ophalen in de Hoeksche Waard.">
+<meta name="description" content="Handgebakken koekjes uit Oud-Beijerland: mini chocolate chip, Mini Lotus Biscoff en Mini Oreo. Elke week vers uit de oven, ophalen in de Hoeksche Waard.">
 <link rel="canonical" href="https://dekoekenbakkerzara.nl/">
 
 <!-- Hoe de link eruitziet als iemand hem deelt in WhatsApp, Instagram of
@@ -15,14 +15,14 @@
 <meta property="og:locale" content="nl_NL">
 <meta property="og:url" content="https://dekoekenbakkerzara.nl/">
 <meta property="og:title" content="Verse koekjes bestellen in Oud-Beijerland · De Koekenbakker">
-<meta property="og:description" content="Handgebakken koekjes uit Oud-Beijerland: Oreo, Stroopwafel, Lotus Biscoff en Chocolate chip. Elke vrijdag vers uit de oven, ophalen in de Hoeksche Waard.">
+<meta property="og:description" content="Handgebakken koekjes uit Oud-Beijerland: mini chocolate chip, Mini Lotus Biscoff en Mini Oreo. Elke week vers uit de oven, ophalen in de Hoeksche Waard.">
 <meta property="og:image" content="https://dekoekenbakkerzara.nl/deel-koekenbakker-4.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Een versgebakken chocolate chip koekje van De Koekenbakker uit Oud-Beijerland">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Verse koekjes bestellen in Oud-Beijerland · De Koekenbakker">
-<meta name="twitter:description" content="Handgebakken koekjes uit Oud-Beijerland: Oreo, Stroopwafel, Lotus Biscoff en Chocolate chip. Elke vrijdag vers uit de oven, ophalen in de Hoeksche Waard.">
+<meta name="twitter:description" content="Handgebakken koekjes uit Oud-Beijerland: mini chocolate chip, Mini Lotus Biscoff en Mini Oreo. Elke week vers uit de oven, ophalen in de Hoeksche Waard.">
 <meta name="twitter:image" content="https://dekoekenbakkerzara.nl/deel-koekenbakker-4.jpg">
 
 <!-- max-image-preview:large laat Google een grote foto bij het zoekresultaat zetten. -->
@@ -149,11 +149,15 @@ button{font:inherit;color:inherit}
 /* ---------- cursor ---------- */
 .cursor-aan{cursor:none}
 .cursor-aan input,.cursor-aan textarea,.cursor-aan select{cursor:auto}
-#cursor{position:fixed;top:0;left:0;width:34px;height:34px;z-index:90;pointer-events:none;
+/* Boven alles, want de echte cursor is verborgen (cursor:none) en dit is
+   wat je daarvoor in de plaats ziet. Zat dit lager, dan verdwijnt je cursor
+   zodra er iets overheen komt: het gesloten-bordje ligt bijvoorbeeld op 200.
+   Allebei pointer-events:none, dus ze vangen geen kliks af. */
+#cursor{position:fixed;top:0;left:0;width:34px;height:34px;z-index:300;pointer-events:none;
   transform:translate(-50%,-50%);transition:width .15s,height .15s;will-change:transform;display:none}
 #cursor.leeft{display:block}
 #cursor.groot{width:52px;height:52px}
-.kruimel{position:fixed;width:5px;height:5px;border-radius:2px;background:var(--koffie);z-index:89;
+.kruimel{position:fixed;width:5px;height:5px;border-radius:2px;background:var(--koffie);z-index:299;
   pointer-events:none;animation:kruimelen .7s ease-out forwards}
 @keyframes kruimelen{to{transform:translate(var(--dx),22px) rotate(90deg);opacity:0}}
 

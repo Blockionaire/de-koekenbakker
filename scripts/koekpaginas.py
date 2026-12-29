@@ -423,6 +423,38 @@ def schrijfPaden(koekjes):
     io.open(P, "w", encoding="utf-8").write(s[:a] + blok + s[b:])
 
 
+def schrijfOmschrijving(koekjes):
+    """De omschrijving in de <head> van de voorpagina bijwerken.
+
+    Dat is de zin die in Google onder de titel staat en die in WhatsApp op
+    de deelkaart verschijnt. Daar hoorden de koekjes in die nu te koop zijn,
+    niet die van een half jaar geleden."""
+    namen = [k["naam"] for k in koekjes]
+    if not namen:
+        return None
+    if len(namen) == 1:
+        lijst = namen[0]
+    else:
+        lijst = ", ".join(namen[:-1]) + " en " + namen[-1]
+    zin = ("Handgebakken koekjes uit Oud-Beijerland: %s. Elke week vers uit de oven, "
+           "ophalen in de Hoeksche Waard." % lijst)
+    if len(zin) > 158:
+        # Te lang knipt Google af; dan maar zonder de opsomming.
+        zin = ("Handgebakken koekjes uit Oud-Beijerland, elke week vers uit de oven. "
+               "Bestellen en ophalen in de Hoeksche Waard.")
+
+    P = os.path.join(HIER, "index.html")
+    s = io.open(P, encoding="utf-8").read()
+    for naam, soort in (("description", "name"), ("og:description", "property"),
+                        ("twitter:description", "name")):
+        patroon = r'(<meta %s="%s" content=")[^"]*(")' % (soort, re.escape(naam))
+        s, n = re.subn(patroon, lambda m: m.group(1) + ont(zin) + m.group(2), s, count=1)
+        if not n:
+            sys.exit("De regel voor %s staat niet in index.html." % naam)
+    io.open(P, "w", encoding="utf-8").write(s)
+    return zin
+
+
 def schrijfSitemap(koekjes):
     rijen = ['  <url>\n    <loc>%s/</loc>\n    <changefreq>weekly</changefreq>\n'
              '    <priority>1.0</priority>\n  </url>' % WEB]
@@ -484,6 +516,9 @@ def main():
     n = schrijfKaarten(rauw, prijzen)
     schrijfPaden(goed)
     schrijfSitemap(goed)
+    zin = schrijfOmschrijving([k for k in rauw if k.get("naam")])
+    if zin:
+        print("  omschrijving (%d tekens): %s" % (len(zin), zin))
     print("\n%d koekjes in de winkel, %d met een eigen pagina." % (n, len(goed)))
     if zonder:
         print("Vul de omschrijving in de portal aan, dan krijgen die er ook een.")
