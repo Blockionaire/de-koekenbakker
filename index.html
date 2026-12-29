@@ -190,7 +190,14 @@ button{font:inherit;color:inherit}
 .bord .dichtklok b{display:block;font-family:var(--kop);font-weight:800;font-size:1.5rem;
   line-height:1;font-variant-numeric:tabular-nums}
 .bord .dichtklok span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--zacht)}
-.bord .knop{width:100%}
+/* Een lichte knop op een lichte kaart ziet er al gauw uit als een plaatje.
+   Ga je er met de muis overheen, dan wordt hij donkerbruin: dan weet je
+   zeker dat je erop kunt klikken. Met de toets erheen springen doet
+   hetzelfde. */
+.bord .knop{transition:transform .16s cubic-bezier(.3,1.4,.5,1), background-color .16s,
+  color .16s, border-color .16s}
+.bord .knop:hover,.bord .knop:focus-visible{background:var(--karamel-diep);
+  border-color:var(--karamel-diep);color:var(--room)}
 .bord .naschrift{margin:16px 0 0;font-size:.86rem;color:var(--zacht)}
 body.is-dicht{overflow:hidden}
 
@@ -1108,7 +1115,7 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
         <div><b id="gkU">0</b><span>uur</span></div>
         <div><b id="gkM">0</b><span>min</span></div>
       </div>
-      <button class="knop knop--stil" id="geslotenWeg" type="button">Toch even rondkijken</button>
+      <button class="knop knop--stil knop--vol" id="geslotenWeg" type="button">Toch even rondkijken</button>
       <p class="naschrift" id="geslotenNaschrift"></p>
     </div>
   </div>
