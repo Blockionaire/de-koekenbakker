@@ -640,6 +640,11 @@ body.tekstmodus [data-tekst]:focus{outline:3px solid var(--karamel-diep);outline
 body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
 
 /* ---------- FAQ ---------- */
+/* De kaarttitel is een link naar de pagina van dat koekje, maar moet
+   er niet uitzien als een losse link midden in de kaart. */
+.kaart h3 a{color:inherit;text-decoration:none}
+.kaart h3 a:hover,.kaart h3 a:focus-visible{text-decoration:underline;
+  text-decoration-color:var(--karamel);text-underline-offset:3px}
 .faq{display:grid;gap:12px;max-width:820px}
 .faq details{background:var(--papier);border:2px solid var(--inkt);border-radius:var(--r);overflow:hidden}
 .faq summary{cursor:pointer;padding:17px 22px;font-family:var(--kop);font-weight:700;font-size:1.03rem;
@@ -834,69 +839,42 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
         <span class="sticker sticker--karamel" id="dealSticker">4 voor &euro; 12</span>
       </div>
       <div class="koekjes" id="koekjes">
+<!-- KOEKJES-BEGIN (door scripts/koekpaginas.py) -->
 <!-- De koekjes staan hier ook gewoon in de HTML, en niet alleen in het
-     JavaScript. Zo lezen een zoekmachine en een deelvoorbeeld de smaken en
-     de prijzen ook als de pagina nog niet heeft gedraaid. Zodra het echte
-     assortiment uit de portal binnen is, vervangt tekenKaarten() dit blok
-     in zijn geheel.
+     JavaScript. Zo leest een zoekmachine die geen JavaScript draait de
+     smaken en de prijzen ook. Zodra het echte assortiment binnen is,
+     vervangt tekenKaarten() dit blok in zijn geheel.
 
-     Let op: dit is een terugvaloptie, geen tweede waarheid. Verandert het
-     assortiment blijvend, werk dit dan hier ook bij — anders leest Google
-     een oude lijst totdat de pagina gedraaid heeft. -->
+     Niet met de hand bijwerken: dit komt uit scripts/koekpaginas.py,
+     dat het echte assortiment ophaalt. Draai dat opnieuw als er iets
+     verandert, anders leest Google een oude lijst. -->
       <article class="kaart toon">
-        <div class="koek-slot"><span class="koek-plek" data-koek="oreo"><img src="koek-oreo.webp" alt="Oreo koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="koek-slot"><span class="koek-plek" data-koek="nieuwkoekje"></span></div>
         <div class="kaart-tekst">
-          <h3>Oreo</h3>
-          <p class="omschrijving">Deeg met witte chocolade en grove brokken Oreo erdoor, en een halve koek bovenop. Zwart-wit, lekker knapperig.</p>
-          <div class="meta"><i>Witte chocolade</i><i>Oreo</i></div>
+          <h3>mini chocolate chip</h3>
+          
         </div>
-        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+        <div class="kaart-voet"><span class="prijs">&euro;&nbsp;1,50<small>60 g deeg &middot; &oslash; 5 cm</small></span></div>
       </article>
       <article class="kaart toon">
-        <div class="koek-slot"><span class="koek-plek" data-koek="stroopwafel"><img src="koek-stroopwafel.webp" alt="Stroopwafel koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="koek-slot"><span class="koek-plek" data-koek="lotus"><img src="koek-lotus.webp" alt="Mini Lotus Biscoff van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
         <div class="kaart-tekst">
-          <h3>Stroopwafel</h3>
-          <p class="omschrijving">Karamel-kaneeldeeg met stukjes stroopwafel erdoor en een lintje stroop dat in de oven uitloopt.</p>
-          <div class="meta"><i>Stroopwafel</i><i>Karamel</i></div>
-        </div>
-        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
-      </article>
-      <article class="kaart toon">
-        <div class="koek-slot"><span class="koek-plek" data-koek="lotus"><img src="koek-lotus.webp" alt="Lotus Biscoff koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
-        <div class="kaart-tekst">
-          <h3>Lotus Biscoff</h3>
+          <h3><a href="/koekjes/mini-lotus-biscoff/">Mini Lotus Biscoff</a></h3>
           <p class="omschrijving">Speculoospasta door het deeg, kruimels van de koek erdoor en een hele Biscoff op de bovenkant.</p>
           <div class="meta"><i>Biscoff</i><i>Speculoos</i></div>
         </div>
-        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+        <div class="kaart-voet"><span class="prijs">&euro;&nbsp;1,50<small>60 g deeg &middot; &oslash; 5 cm</small></span></div>
       </article>
       <article class="kaart toon">
-        <div class="koek-slot"><span class="koek-plek" data-koek="kinder"><img src="koek-kinder.webp" alt="Kinderchocolade koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="koek-slot"><span class="koek-plek" data-koek="oreo"><img src="koek-oreo.webp" alt="Mini Oreo van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
         <div class="kaart-tekst">
-          <h3>Kinderchocolade</h3>
-          <p class="omschrijving">Melkchocoladedeeg met stukken Kinderchocolade die smelten tot een wit-bruine kern.</p>
-          <div class="meta"><i>Kinderchocolade</i><i>Melk</i></div>
+          <h3><a href="/koekjes/mini-oreo/">Mini Oreo</a></h3>
+          <p class="omschrijving">Deeg met witte chocolade en grove brokken Oreo erdoor, en een halve koek bovenop. Zwart-wit, lekker knapperig.</p>
+          <div class="meta"><i>Witte chocolade</i><i>Oreo</i></div>
         </div>
-        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+        <div class="kaart-voet"><span class="prijs">&euro;&nbsp;1,50<small>60 g deeg &middot; &oslash; 5 cm</small></span></div>
       </article>
-      <article class="kaart toon">
-        <div class="koek-slot"><span class="koek-plek" data-koek="pistache"><img src="koek-pistache.webp" alt="Pistache koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
-        <div class="kaart-tekst">
-          <h3>Pistache</h3>
-          <p class="omschrijving">Pistachepasta door het deeg, gehakte pistachenoten erdoor en witte chocolade die wegsmelt.</p>
-          <div class="meta"><i>Pistache</i><i>Witte chocolade</i><i>Noten</i></div>
-        </div>
-        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
-      </article>
-      <article class="kaart toon">
-        <div class="koek-slot"><span class="koek-plek" data-koek="chocchip"><img src="koek-chocchip.webp" alt="Chocolate chip koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
-        <div class="kaart-tekst">
-          <h3>Chocolate chip</h3>
-          <p class="omschrijving">De klassieker: roomboterdeeg dat 48 uur heeft gerust en grove brokken chocolade erdoor.</p>
-          <div class="meta"><i>Melkchocolade</i></div>
-        </div>
-        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
-      </article>
+      <!-- KOEKJES-EINDE -->
       </div>
     </div>
   </section>
@@ -2185,7 +2163,7 @@ function uitKaart(k){
     +   '<span class="uitband">' + vrijeTekst(uitReden(k.id), 60) + '</span>'
     + '</div>'
     + '<div class="kaart-tekst">'
-    +   '<h3>' + k.naam + '</h3>'
+    +   '<h3>' + koekLink(k) + '</h3>'
     +   '<p class="omschrijving">' + k.kort + '</p>'
     + '</div>'
     + '<div class="kaart-voet">'
@@ -2217,6 +2195,22 @@ function aantallenBijwerken(){
   $("#smaakWoord").textContent = n === 1 ? "smaak" : "smaken";
 }
 
+/* Elk koekje heeft ook een eigen pagina onder /koekjes/. Die link staat op
+   de kaarttitel: goed voor wie meer wil lezen, en het is de manier waarop
+   Google die pagina's vindt. Staat een koekje hier niet bij, dan is er geen
+   pagina voor en blijft de titel gewoon tekst. */
+/* PADEN-BEGIN (door scripts/koekpaginas.py) */
+// Welke koekjes een eigen pagina hebben. Niet met de hand bijwerken.
+const KOEKPADEN = {
+  "lotus": "mini-lotus-biscoff",
+  "oreo": "mini-oreo"
+};
+/* PADEN-EINDE */
+function koekLink(k){
+  const pad = KOEKPADEN[k.id];
+  return pad ? '<a href="/koekjes/' + pad + '/">' + k.naam + '</a>' : k.naam;
+}
+
 function tekenKaarten(){
   aantallenBijwerken();
   // Wat nog niet te koop is komt achteraan, na alles wat je wel kunt bestellen.
@@ -2234,7 +2228,7 @@ function tekenKaarten(){
       +   (k.vlag ? '<span class="vlag">' + k.vlag + '</span>' : "")
       + '</div>'
       + '<div class="kaart-tekst">'
-      +   '<h3>' + k.naam + '</h3>'
+      +   '<h3>' + koekLink(k) + '</h3>'
       +   '<p class="omschrijving">' + k.kort + '</p>'
       +   '<div class="meta">' + k.tags.map(t => "<i>" + t + "</i>").join("") + '</div>'
       +   '<div class="smaak">' + smaakRijen + '</div>'

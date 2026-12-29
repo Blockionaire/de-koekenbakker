@@ -313,9 +313,30 @@ De site vertelt zoekmachines nu wie ze is. Wat erin zit en waar je het aanpast:
 - **`telefoon` staat bewust leeg.** Het nummer bij `whatsapp` is een privénummer; in de
   gegevens voor Google zou het machineleesbaar voor iedereen klaarstaan. Komt er een
   zakelijk nummer, zet het dan bij `telefoon`.
-- **De koekjes staan ook in de kale HTML**, in `#koekjes`. Dat is een terugvaloptie voor
-  zoekmachines die geen JavaScript draaien; zodra het echte assortiment binnen is vervangt
-  `tekenKaarten()` het blok. Verandert het assortiment blijvend, werk dat blok dan ook bij.
+- **Een pagina per koekje**, onder `/koekjes/`. De voorpagina kan maar op één
+  zoekopdracht mikken; met een eigen adres per koekje heeft elke smaak zijn eigen titel en
+  eigen plek in Google. "Lotus Biscoff koekje bestellen" tikken mensen in, "De
+  Koekenbakker" nog niet.
+- **Die pagina's en de koekjes in de kale HTML worden gemaakt door
+  `scripts/koekpaginas.py`.** Dat script haalt het echte assortiment en de echte prijzen
+  uit Firestore en schrijft in één keer: de pagina's onder `/koekjes/`, het blok tussen
+  `KOEKJES-BEGIN` en `KOEKJES-EINDE` in `index.html`, de lijst `KOEKPADEN` waarmee de
+  winkel weet waarheen hij mag linken, en `sitemap.xml`.
+
+  **Draai het telkens als het assortiment of een prijs verandert**, en zet het resultaat in
+  git:
+
+      python3 scripts/koekpaginas.py
+      python3 -m http.server 8099 &      # vanuit een kopie van de site
+      SITE=$(pwd) node scripts/koekmeten.js
+
+  Doe je dat niet, dan verandert er niets aan de winkel zelf — die leest live uit
+  Firestore. Maar wat Google zonder JavaScript ziet, loopt dan achter: oude koekjes,
+  oude prijzen. Precies daarom houdt niemand die lijst met de hand bij.
+
+  Een koekje waar in de portal nog geen omschrijving bij staat krijgt géén eigen pagina
+  en geen tekst in de kale HTML. Het script zegt erbij welke dat zijn. Verzin die tekst
+  niet hier; vul hem in de portal in, dan klopt hij overal tegelijk.
 - **`robots.txt` en `sitemap.xml`** staan in de map. De portal staat op `Disallow`: een
   inlogscherm hoort niet in de zoekresultaten.
 

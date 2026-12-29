@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- De webshop is één pagina. Komt er later een pagina per koekje bij,
-     dan hoort elke pagina hier als eigen <url> te staan. -->
+<!-- Gemaakt door scripts/koekpaginas.py. Niet met de hand bijwerken. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://dekoekenbakkerzara.nl/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url><loc>https://dekoekenbakkerzara.nl/koekjes/mini-lotus-biscoff/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dekoekenbakkerzara.nl/koekjes/mini-oreo/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

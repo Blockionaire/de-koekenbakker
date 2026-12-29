@@ -1,0 +1,97 @@
+/* =====================================================================
+   De opmaak van de koekpagina's. Eén bestand voor alle koekjes, zodat
+   een wijziging in de stijl niet in zes bestanden hoeft.
+
+   De kleuren en de lettertypen zijn dezelfde als op de hoofdpagina. Komt
+   daar een nieuwe tint bij, zet hem dan hier ook neer.
+   ===================================================================== */
+
+:root{
+  color-scheme: light;
+  --papier:#FFFDF8; --room:#FAF4EA; --zand:#F1E8D8; --diep:#E6D9C2;
+  --lijn:#DCCDB4; --klei:#C9B291;
+  --karamel:#8E5A3B; --karamel-diep:#7C4E33;
+  --inkt:#2E2217; --zacht:#7E6950; --espresso:#463421;
+  --r:18px;
+  --kop:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --tekst:"Figtree","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--room);color:var(--inkt);font-family:var(--tekst);
+  font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--kop);font-weight:800;line-height:1.04;text-wrap:balance}
+a{color:var(--karamel-diep)}
+img{max-width:100%;height:auto;display:block}
+
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* ---- de balk bovenaan, met de weg terug naar de winkel ---- */
+.balk{background:var(--diep);border-bottom:2px solid var(--inkt)}
+.balk .wrap{display:flex;align-items:center;justify-content:space-between;
+  gap:14px;padding-top:13px;padding-bottom:13px}
+.merk{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--inkt)}
+.merk img{width:40px;height:40px;border-radius:50%}
+.merk b{font-family:var(--kop);font-weight:800;font-size:1.06rem}
+.balk .terug{font-family:var(--kop);font-weight:700;font-size:.95rem;
+  text-decoration:none;color:var(--espresso);white-space:nowrap}
+.balk .terug:hover{text-decoration:underline}
+
+/* ---- kruimelpad ---- */
+.kruimels{font-size:.88rem;color:var(--zacht);padding:18px 0 0}
+.kruimels a{color:var(--zacht)}
+.kruimels span{margin:0 7px;color:var(--klei)}
+
+/* ---- het koekje zelf ---- */
+.kop{display:grid;grid-template-columns:1fr;gap:26px;align-items:start;
+  padding:22px 0 10px}
+@media (min-width:760px){ .kop{grid-template-columns:360px 1fr;gap:40px} }
+.plaat{background:var(--papier);border:2px solid var(--inkt);border-radius:var(--r);
+  padding:18px;box-shadow:0 10px 0 -4px var(--klei)}
+.plaat img{border-radius:12px}
+.kop h1{font-size:clamp(2rem,6vw,2.9rem);margin-bottom:10px}
+.ondertitel{color:var(--zacht);margin-bottom:18px}
+.prijsrij{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+.prijs{font-family:var(--kop);font-weight:800;font-size:1.9rem}
+.bijprijs{color:var(--zacht);font-size:.98rem}
+.maat{color:var(--zacht);font-size:.95rem;margin-bottom:20px}
+
+.knop{display:inline-block;background:var(--karamel);color:var(--room);
+  font-family:var(--kop);font-weight:700;font-size:1.02rem;text-decoration:none;
+  border:2px solid var(--inkt);border-radius:999px;padding:13px 26px;
+  box-shadow:0 5px 0 -1px var(--espresso)}
+.knop:hover,.knop:focus-visible{background:var(--karamel-diep);color:var(--room)}
+
+/* ---- de smaakmeters ---- */
+.meters{display:grid;gap:9px;margin:22px 0 0;max-width:330px}
+.meter{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:12px}
+.meter .naam{font-family:var(--kop);font-weight:700;font-size:.9rem}
+.bollen{display:flex;gap:5px}
+.bol{width:13px;height:13px;border-radius:50%;border:2px solid var(--inkt);
+  background:var(--papier)}
+.bol.aan{background:var(--karamel)}
+
+/* ---- gewone tekstblokken ---- */
+.blok{background:var(--papier);border:2px solid var(--inkt);border-radius:var(--r);
+  padding:24px;margin:26px 0}
+.blok h2{font-size:1.4rem;margin-bottom:12px}
+.blok p + p{margin-top:12px}
+.blok p{max-width:66ch;color:var(--zacht)}
+.blok p strong{color:var(--inkt)}
+
+/* ---- de andere koekjes ---- */
+/* auto-fill en een bovengrens, anders rekt één overgebleven koekje over de
+   hele breedte uit. */
+.anderen{display:grid;gap:14px;justify-content:start;
+  grid-template-columns:repeat(auto-fill,minmax(132px,170px))}
+.anderen a{background:var(--papier);border:2px solid var(--inkt);border-radius:14px;
+  padding:12px;text-align:center;text-decoration:none;color:var(--inkt);
+  font-family:var(--kop);font-weight:700;font-size:.92rem}
+.anderen a:hover{background:var(--zand)}
+.anderen img{border-radius:10px;margin-bottom:8px}
+
+/* ---- de voet, met hetzelfde adres als op de hoofdpagina ---- */
+.voet{background:var(--diep);border-top:2px solid var(--inkt);margin-top:40px;
+  padding:28px 0 34px}
+.voet address{font-style:normal;color:var(--espresso);font-size:.95rem}
+.voet .los{color:var(--zacht);font-size:.88rem;margin-top:10px}
