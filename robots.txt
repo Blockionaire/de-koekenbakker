@@ -1,0 +1,10 @@
+# De Koekenbakker — dekoekenbakkerzara.nl
+# Iedereen mag alles lezen. De bestellingenportal niet: daar staat niets
+# voor bezoekers, en in de zoekresultaten heeft een inlogscherm niets te
+# zoeken. De beveiliging zit in de regels van Firestore, niet hier.
+
+User-agent: *
+Allow: /
+Disallow: /bestellingen/
+
+Sitemap: https://dekoekenbakkerzara.nl/sitemap.xml

@@ -3,8 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>De Koekenbakker</title>
-<meta name="description" content="Verse koekjes die ik met de hand bak: Oreo, Stroopwafel, Lotus Biscoff, Kinderchocolade en Chocolate chip. Elke vrijdag een nieuwe batch. Vier koekjes voor € 12.">
+<title>Verse koekjes bestellen in Oud-Beijerland · De Koekenbakker</title>
+<meta name="description" content="Handgebakken koekjes uit Oud-Beijerland: Oreo, Stroopwafel, Lotus Biscoff en Chocolate chip. Elke vrijdag vers uit de oven, ophalen in de Hoeksche Waard.">
+<link rel="canonical" href="https://dekoekenbakkerzara.nl/">
+
+<!-- Hoe de link eruitziet als iemand hem deelt in WhatsApp, Instagram of
+     Facebook. Zonder dit is het een kale blauwe regel zonder plaatje, en
+     daar komt bijna de helft van het bezoek vandaan. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="De Koekenbakker">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:url" content="https://dekoekenbakkerzara.nl/">
+<meta property="og:title" content="Verse koekjes bestellen in Oud-Beijerland · De Koekenbakker">
+<meta property="og:description" content="Handgebakken koekjes uit Oud-Beijerland: Oreo, Stroopwafel, Lotus Biscoff en Chocolate chip. Elke vrijdag vers uit de oven, ophalen in de Hoeksche Waard.">
+<meta property="og:image" content="https://dekoekenbakkerzara.nl/deel-koekenbakker.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Een versgebakken chocolate chip koekje van De Koekenbakker uit Oud-Beijerland">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Verse koekjes bestellen in Oud-Beijerland · De Koekenbakker">
+<meta name="twitter:description" content="Handgebakken koekjes uit Oud-Beijerland: Oreo, Stroopwafel, Lotus Biscoff en Chocolate chip. Elke vrijdag vers uit de oven, ophalen in de Hoeksche Waard.">
+<meta name="twitter:image" content="https://dekoekenbakkerzara.nl/deel-koekenbakker.jpg">
+
+<!-- max-image-preview:large laat Google een grote foto bij het zoekresultaat zetten. -->
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<!-- Zonder JavaScript haalt niemand het laadscherm weg, en dan kijkt een
+     bezoeker (of een crawler die niet draait) voor altijd tegen "de oven
+     warmt op" aan. Deze regel haalt het dan meteen weg. -->
+<noscript><style>#laden{display:none !important}</style></noscript>
 <link rel="icon" href="logo.png" type="image/png">
 <link rel="apple-touch-icon" href="logo-180.png">
 <meta name="theme-color" content="#241710">
@@ -155,6 +181,14 @@ button{font:inherit;color:inherit}
   .merk img{width:33px;height:33px}
   .mandje-knop{padding:8px 13px;font-size:.88rem;gap:7px}
 }
+
+/* ---------- het adres in de voet ----------
+   Staat er als gewone tekst, niet alleen in de gegevens voor Google: een
+   bezoeker wil ook gewoon zien waar hij z'n koekjes ophaalt, en elke
+   zoekmachine leest dit, ook de kleintjes die geen JavaScript draaien. */
+.voet-adres{font-style:normal;line-height:1.7}
+.voet-adres b{display:block;font-family:var(--kop);font-weight:700}
+.voet-adres .werkgebied{display:block;margin-top:8px;color:var(--klei);font-size:.9rem}
 
 /* ---------- het bordje aan de deur ----------
    Hangt voor de hele site zodra Zara in de portal zegt dat ze er even niet
@@ -364,6 +398,8 @@ body.is-dicht{overflow:hidden}
   border:1px solid var(--lijn);cursor:pointer;position:relative}
 .kaart:nth-child(4) .koek-slot,.kaart:nth-child(5) .koek-slot{grid-row:1 / span 2;align-self:stretch;width:auto}
 .koek-slot svg{width:100%;max-width:190px;transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+/* de foto die in de HTML staat zolang de pagina nog niet gedraaid heeft */
+.koek-plek > img{display:block;width:100%;max-width:190px;height:auto;border-radius:50%}
 .koek-slot:hover svg{transform:rotate(14deg) scale(1.05)}
 /* een koekje dat tijdelijk niet te bestellen is */
 .kaart--uit{background:var(--zand)}
@@ -797,7 +833,71 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
         </div>
         <span class="sticker sticker--karamel" id="dealSticker">4 voor &euro; 12</span>
       </div>
-      <div class="koekjes" id="koekjes"></div>
+      <div class="koekjes" id="koekjes">
+<!-- De koekjes staan hier ook gewoon in de HTML, en niet alleen in het
+     JavaScript. Zo lezen een zoekmachine en een deelvoorbeeld de smaken en
+     de prijzen ook als de pagina nog niet heeft gedraaid. Zodra het echte
+     assortiment uit de portal binnen is, vervangt tekenKaarten() dit blok
+     in zijn geheel.
+
+     Let op: dit is een terugvaloptie, geen tweede waarheid. Verandert het
+     assortiment blijvend, werk dit dan hier ook bij — anders leest Google
+     een oude lijst totdat de pagina gedraaid heeft. -->
+      <article class="kaart toon">
+        <div class="koek-slot"><span class="koek-plek" data-koek="oreo"><img src="koek-oreo.webp" alt="Oreo koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="kaart-tekst">
+          <h3>Oreo</h3>
+          <p class="omschrijving">Deeg met witte chocolade en grove brokken Oreo erdoor, en een halve koek bovenop. Zwart-wit, lekker knapperig.</p>
+          <div class="meta"><i>Witte chocolade</i><i>Oreo</i></div>
+        </div>
+        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+      </article>
+      <article class="kaart toon">
+        <div class="koek-slot"><span class="koek-plek" data-koek="stroopwafel"><img src="koek-stroopwafel.webp" alt="Stroopwafel koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="kaart-tekst">
+          <h3>Stroopwafel</h3>
+          <p class="omschrijving">Karamel-kaneeldeeg met stukjes stroopwafel erdoor en een lintje stroop dat in de oven uitloopt.</p>
+          <div class="meta"><i>Stroopwafel</i><i>Karamel</i></div>
+        </div>
+        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+      </article>
+      <article class="kaart toon">
+        <div class="koek-slot"><span class="koek-plek" data-koek="lotus"><img src="koek-lotus.webp" alt="Lotus Biscoff koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="kaart-tekst">
+          <h3>Lotus Biscoff</h3>
+          <p class="omschrijving">Speculoospasta door het deeg, kruimels van de koek erdoor en een hele Biscoff op de bovenkant.</p>
+          <div class="meta"><i>Biscoff</i><i>Speculoos</i></div>
+        </div>
+        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+      </article>
+      <article class="kaart toon">
+        <div class="koek-slot"><span class="koek-plek" data-koek="kinder"><img src="koek-kinder.webp" alt="Kinderchocolade koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="kaart-tekst">
+          <h3>Kinderchocolade</h3>
+          <p class="omschrijving">Melkchocoladedeeg met stukken Kinderchocolade die smelten tot een wit-bruine kern.</p>
+          <div class="meta"><i>Kinderchocolade</i><i>Melk</i></div>
+        </div>
+        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+      </article>
+      <article class="kaart toon">
+        <div class="koek-slot"><span class="koek-plek" data-koek="pistache"><img src="koek-pistache.webp" alt="Pistache koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="kaart-tekst">
+          <h3>Pistache</h3>
+          <p class="omschrijving">Pistachepasta door het deeg, gehakte pistachenoten erdoor en witte chocolade die wegsmelt.</p>
+          <div class="meta"><i>Pistache</i><i>Witte chocolade</i><i>Noten</i></div>
+        </div>
+        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+      </article>
+      <article class="kaart toon">
+        <div class="koek-slot"><span class="koek-plek" data-koek="chocchip"><img src="koek-chocchip.webp" alt="Chocolate chip koekje van De Koekenbakker, vers gebakken in Oud-Beijerland" width="300" height="300" loading="lazy" decoding="async"></span></div>
+        <div class="kaart-tekst">
+          <h3>Chocolate chip</h3>
+          <p class="omschrijving">De klassieker: roomboterdeeg dat 48 uur heeft gerust en grove brokken chocolade erdoor.</p>
+          <div class="meta"><i>Melkchocolade</i></div>
+        </div>
+        <div class="kaart-voet"><span class="prijs">€ 3,25<small>120 g deeg · Ø 10 cm</small></span></div>
+      </article>
+      </div>
     </div>
   </section>
 
@@ -987,6 +1087,15 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
         </div>
       </div>
       <div class="faq toon">
+        <!-- Een echte vraag die mensen uit de buurt stellen, en meteen de plek
+             waar de streek en de omliggende plaatsen in gewone taal staan.
+             Zonder data-tekst, zodat hij niet uit de bewerkmodus verdwijnt. -->
+        <details><summary>Waar kan ik de koekjes ophalen?</summary><p>Bij mij thuis in
+          <strong>Oud-Beijerland</strong>, op het moment dat je bij het bestellen uitkiest.
+          Het adres staat in de bevestigingsmail en onderaan deze pagina. De meeste klanten
+          komen uit Oud-Beijerland en de rest van de <strong>Hoeksche Waard</strong>, maar
+          er rijdt ook geregeld iemand uit Dordrecht, Barendrecht of Zwijndrecht even langs.
+          Bezorgen doe ik voorlopig niet — vers uit de oven ophalen is lekkerder.</p></details>
         <details open><summary data-tekst="vragen-hoe-werkt-quot-4">Hoe werkt &quot;4 voor &euro; 12&quot;?</summary><p class="actienoot" id="faqActie" hidden></p><p data-tekst="vragen-los-kost-een-koekje">Los kost een koekje &euro; 3,25. Zodra er vier in je mandje liggen reken ik er &euro; 12 voor, en dat geldt bij elke volgende vier: acht koekjes is &euro; 24, twaalf is &euro; 36. Je mag de smaken vrij door elkaar kiezen: vier verschillende telt net zo goed als vier dezelfde. De korting gaat vanzelf van je totaal af, je hoeft niets in te vullen.</p></details>
         <details><summary data-tekst="vragen-wanneer-worden-mijn-koekjes">Wanneer worden mijn koekjes gebakken?</summary><p><span id="faqBakdag">Elke vrijdag. Bestel je v&oacute;&oacute;r donderdag 22:00, dan zit je in de batch van diezelfde week.</span> Kom je later, dan schuif je door naar de week erop. Je bestelling blijft gewoon staan, ik laat het je weten.</p></details>
         <details><summary data-tekst="vragen-hoe-krijg-ik-mijn">Hoe krijg ik mijn koekjes?</summary><p data-tekst="vragen-ophalen-bij-mij-thuis">Ophalen, bij mij thuis in de Hoeksche Waard. Dat doe je op zaterdagochtend: je kiest bij het bestellen zelf tussen 10:00 en 11:00 of tussen 11:00 en 12:00. Komt dat niet uit? Kies &quot;maakt me niet uit&quot;, dan spreken we samen iets af. Bezorgen doe ik voorlopig even niet.</p></details>
@@ -1018,6 +1127,15 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
           <li><a href="#volgen" data-tekst="voet-volg-je-bestelling">Volg je bestelling</a></li>
           <li><a href="#vragen" data-tekst="voet-veelgestelde-vragen">Veelgestelde vragen</a></li>
         </ul>
+      </div>
+      <div>
+        <h4>Waar je ons vindt</h4>
+        <address class="voet-adres" id="voetAdres">
+          <b>De Koekenbakker</b>
+          <span id="voetStraat">Admiraal de Ruyterstraat 76</span><br>
+          <span id="voetPlaats">Oud-Beijerland</span>
+          <span class="werkgebied" id="voetWerkgebied"></span>
+        </address>
       </div>
       <div>
         <h4 data-tekst="voet-volgen">Volgen</h4>
@@ -1147,6 +1265,24 @@ const CONFIG = {
   stad: "de Hoeksche Waard",          // hier haal je de koekjes op
   adres: "Admiraal de Ruyterstraat 76", // het ophaaladres, pas dit aan als je verhuist
   plaats: "Oud-Beijerland",
+
+  /* ---------- wat Google over de zaak te horen krijgt ----------
+     Dit gaat één op één naar de gegevens die onderaan de pagina voor Google
+     klaarstaan. Houd het precies gelijk aan wat er in het Google-bedrijfs-
+     profiel staat: wijkt het af, dan weet Google niet zeker of het om
+     hetzelfde bedrijf gaat, en dat kost je je plek op de kaart. */
+  postcode: "",                       // bijv. "3262 XD" — invullen zodra je hem hebt
+  regio: "Zuid-Holland",
+  /* Het telefoonnummer dat Google mag meekrijgen. Bewust leeg: het nummer
+     hieronder bij whatsapp is een privénummer, en in de gegevens voor Google
+     staat het machineleesbaar voor iedereen klaar. Komt er een apart
+     zakelijk nummer, zet het hier dan neer. */
+  telefoon: "",
+  instagram: "",                      // volledige link, dan weet Google dat dat ook jullie is
+  // Waar klanten vandaan komen om op te halen. Noem alleen plaatsen waar je
+  // je ook echt op richt; verzonnen plaatsen helpen niet en vallen op.
+  werkgebied: ["Oud-Beijerland", "Hoeksche Waard", "Puttershoek", "Heinenoord",
+               "'s-Gravendeel", "Numansdorp", "Dordrecht", "Zwijndrecht", "Barendrecht"],
   stukPrijs: 3.25,                    // wat één los koekje kost
   bundelAantal: 4,                    // bij zoveel koekjes geldt de deal
   bundelPrijs: 12.00,                 // en dan betaal je dit voor die vier
@@ -1223,6 +1359,7 @@ function prijzenBinnen(d){
   tekenKaarten();
   boxRijTekenen();
   ververs();
+  gegevensBijwerken();
 }
 
 // Een koekje uit de portal, aangevuld met wat het nodig heeft om getekend
@@ -1277,6 +1414,15 @@ function koekjeOpmaken(k, i){
   };
 }
 
+/* Zodra het assortiment, de prijzen of de afhaalmomenten veranderen, kloppen
+   de gegevens voor Google niet meer. Ze opnieuw opbouwen is goedkoop, maar het
+   gebeurt vlak na elkaar als alles tegelijk binnenkomt — vandaar even wachten. */
+let gegevensKlok = null;
+function gegevensBijwerken(){
+  clearTimeout(gegevensKlok);
+  gegevensKlok = setTimeout(zaakgegevensTonen, 250);
+}
+
 function assortimentBinnen(d){
   if (d && Array.isArray(d.koekjes)) ruwAssortiment = d.koekjes;
   const rij = (ruwAssortiment || []).map(koekjeOpmaken).filter(Boolean);
@@ -1288,6 +1434,7 @@ function assortimentBinnen(d){
   uitverkochtOpruimen();
   tekenKaarten();
   ververs();
+  gegevensBijwerken();
 }
 
 function pauzeBinnen(d){
@@ -1423,6 +1570,118 @@ function dichtKlokBijwerken(){
   $("#gkM").textContent = Math.floor((sec % 3600) / 60);
 }
 
+/* ---------- wat Google over de zaak te lezen krijgt ----------
+
+   Eén blokje gegevens in de taal die zoekmachines verstaan: wat voor zaak
+   dit is, waar hij staat, welke plaatsen hij bedient en wat er te koop is.
+   Zonder dit ziet Google een pagina met tekst over koekjes; met dit ziet
+   Google een bakkerij in Oud-Beijerland.
+
+   Alles komt uit CONFIG en uit het echte assortiment, zodat het nooit uit
+   de pas kan lopen met wat er op de pagina staat. Verzin hier niets bij:
+   wat hier staat moet kloppen met het Google-bedrijfsprofiel, anders weet
+   Google niet of het om dezelfde zaak gaat. */
+const WEBADRES = "https://dekoekenbakkerzara.nl/";
+
+function zaakgegevens(){
+  const adres = {
+    "@type": "PostalAddress",
+    streetAddress: CONFIG.adres,
+    addressLocality: CONFIG.plaats,
+    addressCountry: "NL"
+  };
+  if (CONFIG.postcode) adres.postalCode = CONFIG.postcode;
+  if (CONFIG.regio) adres.addressRegion = CONFIG.regio;
+
+  const zaak = {
+    "@context": "https://schema.org",
+    "@type": "Bakery",
+    "@id": WEBADRES + "#zaak",
+    name: "De Koekenbakker",
+    description: "Met de hand gebakken koekjes uit " + CONFIG.plaats
+      + ". Elke week vers uit de oven, op te halen in " + CONFIG.stad + ".",
+    url: WEBADRES,
+    image: WEBADRES + "deel-koekenbakker.jpg",
+    logo: WEBADRES + "logo.png",
+    email: CONFIG.email,
+    priceRange: "\u20ac",
+    currenciesAccepted: "EUR",
+    paymentAccepted: "Contant, Tikkie",
+    address: adres,
+    areaServed: (CONFIG.werkgebied || []).map(p => ({"@type": "Place", name: p}))
+  };
+  if (CONFIG.telefoon) zaak.telephone = CONFIG.telefoon;
+  if (CONFIG.instagram) zaak.sameAs = [CONFIG.instagram];
+
+  // Wat er nu echt te koop is, met de prijs van vandaag.
+  const teKoopNu = KOEKJES.filter(k => k && !komtNog(k) && teKoop(k.id));
+  if (teKoopNu.length){
+    zaak.hasOfferCatalog = {
+      "@type": "OfferCatalog",
+      name: "Onze koekjes",
+      itemListElement: teKoopNu.map(function(k){
+        return {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Product",
+            name: k.naam + " koekje",
+            description: k.kort,
+            category: "Koekjes"
+          },
+          price: nuPrijs(k).toFixed(2),
+          priceCurrency: "EUR",
+          availability: "https://schema.org/InStock"
+        };
+      })
+    };
+  }
+
+  // De afhaalmomenten die echt openstaan, als openingstijden.
+  const momenten = (typeof ophaalSlots === "function" ? ophaalSlots() : [])
+    .filter(m => m && m.dagNr !== undefined && m.van && m.tot);
+  if (momenten.length){
+    const DAGNAAM = ["Sunday", "Monday", "Tuesday", "Wednesday",
+                     "Thursday", "Friday", "Saturday"];
+    zaak.openingHoursSpecification = momenten.map(function(m){
+      return {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: "https://schema.org/" + DAGNAAM[m.dagNr],
+        opens: m.van,
+        closes: m.tot
+      };
+    });
+  }
+  return zaak;
+}
+
+function zaakgegevensTonen(){
+  try {
+    let vak = $("#zaakgegevens");
+    if (!vak){
+      vak = document.createElement("script");
+      vak.type = "application/ld+json";
+      vak.id = "zaakgegevens";
+      document.head.appendChild(vak);
+    }
+    vak.textContent = JSON.stringify(zaakgegevens());
+  } catch (fout){
+    // Gaat dit mis, dan mist Google alleen wat extra uitleg. De site zelf
+    // mag er niet op vastlopen.
+    console.warn("De gegevens voor Google konden niet worden klaargezet:", fout);
+  }
+}
+
+// Het adres onderin de voet, uit dezelfde bron.
+function voetAdresTonen(){
+  if (!$("#voetStraat")) return;
+  $("#voetStraat").textContent = CONFIG.adres;
+  $("#voetPlaats").textContent = (CONFIG.postcode ? CONFIG.postcode + "  " : "") + CONFIG.plaats;
+  const rij = (CONFIG.werkgebied || []).filter(p => p !== CONFIG.plaats);
+  $("#voetWerkgebied").textContent = rij.length
+    ? "Ophalen vanuit " + rij.slice(0, -1).join(", ") + " en " + rij[rij.length - 1] + "."
+    : "";
+}
+
 /* ---------- kleine hulpjes ---------- */
 const INST = window.KOEKENBAKKER_CONFIG || {};
 const RUIMTE = INST.ruimte || "zara";
@@ -1441,6 +1700,10 @@ const euroNet = n => n % 1 === 0 ? "€ " + n : euro(n);
 const bewaar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const lees = (k, standaard) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : standaard; } catch (e) { return standaard; } };
 const rustig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Dezelfde titel als in de <head>, zodat de pagina er niet eentje overheen
+// zet die afwijkt van wat Google in de broncode leest.
+const STANDAARDTITEL = "Verse koekjes bestellen in Oud-Beijerland \u00b7 De Koekenbakker";
 
 function melding(tekst){
   const t = $("#toast");
@@ -1484,6 +1747,7 @@ async function verbind(){
     // De afhaalmomenten die Zara in de portal heeft gezet.
     fx.onSnapshot(fx.doc(db, "koekenbakker", RUIMTE, "winkel", "ophalen"), function(snap){
       ophaalInst = snap.exists() ? (snap.data() || null) : null;
+      gegevensBijwerken();
       ververs();
     }, function(){ /* lukt het niet, dan gelden de momenten uit dit bestand */ });
 
@@ -3456,6 +3720,8 @@ function start(){
   tikTak();
   setInterval(tikTak, 1000);
   cursorInstellen();
+  voetAdresTonen();
+  zaakgegevensTonen();
   verbind();
   $("#jaar").textContent = new Date().getFullYear();
   dealTonen();
@@ -3524,7 +3790,7 @@ function dealTonen(){
     $("#faqActie").textContent = ACTIE.faq;
     $("#faqActie").hidden = false;
     if (telrij) telrij.hidden = true;
-    document.title = ACTIE.naam + " \u00b7 De Koekenbakker";
+    document.title = ACTIE.naam + " \u00b7 De Koekenbakker Oud-Beijerland";
     return;
   }
   const woord = telwoord(BUNDEL.aantal);
@@ -3539,7 +3805,7 @@ function dealTonen(){
   $("#dealSticker").textContent = BUNDEL.aantal + " voor " + euroNet(BUNDEL.prijs);
   $("#faqActie").hidden = true;
   if (telrij) telrij.hidden = false;
-  document.title = "De Koekenbakker \u00b7 verse koekjes uit Oud-Beijerland";
+  document.title = STANDAARDTITEL;
 }
 
 // De teksten over bakken en bestellen volgen wat Zara in de portal heeft gezet.

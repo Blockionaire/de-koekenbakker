@@ -288,3 +288,30 @@ dan ook niet, dan vangt de taak bij GitHub het alsnog op.
 
 Wil je later echt online afrekenen, dan is een betaallink (Mollie, Tikkie) de kleinste stap:
 die kan als extra knop naast "Bestelling versturen".
+
+## Gevonden worden
+
+De site vertelt zoekmachines nu wie ze is. Wat erin zit en waar je het aanpast:
+
+- **De titel, de omschrijving en het deelvoorbeeld** staan vast in de `<head>` van
+  `index.html`. Het plaatje dat verschijnt als iemand de link deelt is
+  `deel-koekenbakker.jpg` (1200×630). Vervang je dat bestand, dan verandert het
+  deelvoorbeeld mee.
+- **De gegevens voor Google** (wat voor zaak, waar, welke plaatsen, wat er te koop is)
+  worden opgebouwd door `zaakgegevens()`, uit `CONFIG` en het echte assortiment. Zo kan het
+  nooit uit de pas lopen met wat er op de pagina staat. In `CONFIG` staan daarvoor
+  `postcode`, `regio`, `telefoon`, `instagram` en `werkgebied`.
+- **Houd het gelijk aan het Google-bedrijfsprofiel.** Naam, adres en plaats moeten daar
+  precies hetzelfde staan, anders weet Google niet zeker of het om dezelfde zaak gaat.
+- **`telefoon` staat bewust leeg.** Het nummer bij `whatsapp` is een privénummer; in de
+  gegevens voor Google zou het machineleesbaar voor iedereen klaarstaan. Komt er een
+  zakelijk nummer, zet het dan bij `telefoon`.
+- **De koekjes staan ook in de kale HTML**, in `#koekjes`. Dat is een terugvaloptie voor
+  zoekmachines die geen JavaScript draaien; zodra het echte assortiment binnen is vervangt
+  `tekenKaarten()` het blok. Verandert het assortiment blijvend, werk dat blok dan ook bij.
+- **`robots.txt` en `sitemap.xml`** staan in de map. De portal staat op `Disallow`: een
+  inlogscherm hoort niet in de zoekresultaten.
+
+Wat niet in de code zit en wel moet gebeuren: het domein aanmelden bij Google Search
+Console (en de sitemap daar indienen), en een Google-bedrijfsprofiel aanmaken. Dat laatste
+doet meer voor de vindbaarheid dan alles hierboven bij elkaar.
