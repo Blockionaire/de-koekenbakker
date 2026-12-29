@@ -3,218 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<title>Deelposters</title>
-<!-- De bron van de deelafbeelding (het plaatje dat verschijnt als iemand de
-     link deelt). Op dit moment is ontwerp 3 in gebruik. Open dit bestand in
-     een browser, maak van dat ontwerp een schermafdruk van precies 1200 bij
-     630, en zet die met een NIEUW nummer in de hoofdmap, dus
-     deel-koekenbakker-4.jpg. Pas daarna de drie regels in index.html aan die
-     naar het oude bestand wijzen. Dat nieuwe nummer moet: WhatsApp en
-     Facebook onthouden een plaatje bij een adres, soms wekenlang. -->
+<title>Deelposter</title>
+<!--
+  De bron van de deelafbeelding: het plaatje dat verschijnt als iemand de
+  link naar de website deelt in WhatsApp, Instagram of Facebook.
+
+  Wil je hem aanpassen:
+  1. Verander hieronder wat je wilt (de tekst staat gewoon in de HTML).
+  2. Open dit bestand in een browser en maak een schermafdruk van precies
+     1200 bij 630 pixels van het vlak.
+  3. Zet die in de hoofdmap met een NIEUW nummer, dus deel-koekenbakker-5.jpg.
+  4. Pas de drie regels in index.html aan die naar het oude bestand wijzen:
+     og:image, twitter:image en de regel image: in de gegevens voor Google.
+
+  Dat nieuwe nummer is geen smaak maar noodzaak. WhatsApp en Facebook
+  onthouden welk plaatje bij een webadres hoort, soms wekenlang. Onder
+  dezelfde bestandsnaam blijven ze het oude tonen.
+
+  De foto van Zara is gewoon foto-zara.jpg uit de hoofdmap. Die wordt hier
+  in een rondje gezet en op haar gezicht uitgesneden met de maten in
+  .zara img hieronder. Wil je een andere uitsnede, verschuif dan links en
+  boven; wil je verder in- of uitzoomen, verander dan de breedte en
+  verschuif links en boven evenredig mee.
+-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800;900&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --room:#FAF4EA; --papier:#FFFBEC; --zand:#F1E8D8; --diep:#E6D9C2;
-  --mocha:#9A7B6C; --karamel:#8E5A3B; --inkt:#3A2318; --espresso:#2E1B10;
+  --papier:#FFFBEC; --beige:#E3D5BC; --karamel:#8E5A3B; --inkt:#3A2318;
+  --zacht:#6F5B46;
   --serif:"Playfair Display",Georgia,serif;
   --sans:"Figtree","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#C9BCAE;font-family:var(--sans)}
-.poster{width:1200px;height:630px;position:relative;overflow:hidden;margin:0 0 28px}
-.koek{position:absolute;object-fit:contain;
+
+/* Het vlak: precies het formaat dat de deelafbeelding moet hebben.
+   Boven room, onder beige, met een overgang van zo'n 130 pixels ertussen
+   die klaar is net voordat de koekjes beginnen. */
+.poster{width:1200px;height:630px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,
+    #FFFBEC 0%, #FFFBEC 33%, #F2E8D4 48%, #E3D5BC 61%, #E3D5BC 100%)}
+
+.top{position:absolute;left:62px;top:58px;width:690px}
+.merk{width:92px;height:92px;border-radius:50%;display:block;margin-bottom:20px;
+  box-shadow:0 8px 20px rgba(46,27,16,.18)}
+h1{font-family:var(--serif);font-weight:800;font-size:54px;line-height:1.03;
+  color:var(--inkt);letter-spacing:-.018em;margin-bottom:22px}
+h1 em{font-style:italic;font-weight:600;color:var(--karamel)}
+.regel{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.pil{background:var(--inkt);color:var(--papier);border-radius:999px;
+  padding:10px 20px;font-size:17px;font-weight:600}
+.url{font-size:18px;color:var(--karamel);font-weight:600}
+
+/* De foto van Zara in een rondje. De maten binnenin snijden hem uit op
+   haar gezicht; zie de uitleg bovenaan dit bestand. */
+.zara{position:absolute;right:72px;top:40px;width:310px;height:310px;
+  border-radius:50%;overflow:hidden;z-index:2;
+  box-shadow:0 18px 40px rgba(46,27,16,.28)}
+.zara img{position:absolute;width:507px;left:-116px;top:-89px;display:block}
+
+/* De koekjes langs de onderrand, het middelste het grootst. De buitenste
+   vallen half buiten beeld; dat suggereert dat er meer zijn. */
+.koekrij{position:absolute;left:0;right:0;bottom:-34px;height:330px}
+.koek{position:absolute;object-fit:contain;bottom:0;
   filter:drop-shadow(0 10px 18px rgba(46,27,16,.28))}
-.url{font-family:var(--sans);font-weight:600;letter-spacing:.01em}
-
-/* ============================================ 1 · De krans */
-#krans{background:var(--room)}
-#krans .kruim{position:absolute;border-radius:50%;background:#D9C7AC;opacity:.55}
-#krans .ring{position:absolute;left:50%;top:290px;width:0;height:0}
-#krans .ring .koek{width:124px;height:124px;left:0;top:0;margin:-62px 0 0 -62px}
-#krans .merk{position:absolute;left:50%;top:290px;width:212px;height:212px;
-  transform:translate(-50%,-50%);border-radius:50%;
-  box-shadow:0 14px 34px rgba(46,27,16,.22)}
-#krans .zij{position:absolute;top:290px;transform:translateY(-50%);width:272px}
-#krans .zij.links{left:40px;text-align:right}
-#krans .zij.rechts{right:40px;text-align:left}
-#krans .zij b{display:block;font-family:var(--serif);font-weight:700;font-size:34px;
-  line-height:1.12;color:var(--inkt);margin-bottom:10px;white-space:nowrap}
-#krans .zij span{display:block;font-size:17px;line-height:1.5;color:#6F5B46}
-#krans .streep{display:inline-block;width:46px;height:4px;background:var(--karamel);
-  border-radius:3px;margin-bottom:16px}
-#krans .url{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
-  font-size:18px;color:var(--papier);background:var(--inkt);
-  padding:9px 22px;border-radius:999px}
-
-/* ============================================ 2 · De stempel */
-#stempel{background:var(--mocha)}
-#stempel .golfpaneel{position:absolute;inset:34px;overflow:visible}
-#stempel .inhoud{position:absolute;inset:34px}
-#stempel .merk{position:absolute;left:74px;top:50%;width:312px;height:312px;
-  transform:translateY(-50%);border-radius:50%;box-shadow:0 16px 36px rgba(46,27,16,.26)}
-#stempel .waaier{position:absolute;right:58px;top:50%;width:560px;height:400px;
-  transform:translateY(-50%)}
-#stempel .waaier .koek{width:196px;height:196px}
-#stempel .lint{position:absolute;left:78px;bottom:34px;display:flex;align-items:center;gap:13px}
-#stempel .lint b{font-family:var(--serif);font-weight:700;font-size:25px;color:var(--espresso)}
-#stempel .punt{width:7px;height:7px;border-radius:50%;background:var(--karamel)}
-#stempel .url{position:absolute;left:0;right:0;bottom:7px;text-align:center;
-  font-size:15px;color:var(--papier);letter-spacing:.06em}
-
-/* ============================================ 3 · De rij */
-/* Boven room, onder beige, met een overgang van zo'n 170 pixels ertussen.
-   De fade is klaar net voordat de koekjes beginnen, zodat ze helemaal op
-   het beige staan. */
-#rij{background:linear-gradient(180deg,
-  #FFFBEC 0%, #FFFBEC 33%, #F2E8D4 48%, #E3D5BC 61%, #E3D5BC 100%)}
-#rij .kop{position:absolute;left:68px;top:62px;right:68px;display:flex;align-items:center;gap:30px}
-#rij .merk{width:164px;height:164px;flex:0 0 auto;border-radius:50%;
-  box-shadow:0 10px 26px rgba(46,27,16,.2)}
-#rij h1{font-family:var(--serif);font-weight:800;font-size:56px;line-height:1.02;max-width:620px;
-  color:var(--inkt);letter-spacing:-.015em}
-#rij h1 em{font-style:italic;font-weight:600;color:var(--karamel)}
-#rij .onder{position:absolute;left:68px;top:232px;display:flex;align-items:center;gap:16px}
-#rij .pil{background:var(--inkt);color:var(--papier);border-radius:999px;
-  padding:11px 22px;font-size:17px;font-weight:600}
-#rij .los{font-size:17px;color:#6F5B46}
-#rij .koekrij{position:absolute;left:0;right:0;bottom:-34px;height:330px}
-#rij .koekrij .koek{width:252px;height:252px;bottom:0}
-#rij .url{position:absolute;right:68px;top:72px;font-size:18px;color:var(--papier);
-  background:var(--karamel);padding:10px 20px;border-radius:999px}
 </style>
 </head>
 <body>
 
-<!-- ============================================ 1 · De krans -->
-<div class="poster" id="krans">
-  <div class="kruim" style="width:16px;height:16px;left:92px;top:84px"></div>
-  <div class="kruim" style="width:9px;height:9px;left:148px;top:168px"></div>
-  <div class="kruim" style="width:12px;height:12px;left:1086px;top:118px"></div>
-  <div class="kruim" style="width:8px;height:8px;left:1034px;top:206px"></div>
-  <div class="kruim" style="width:11px;height:11px;left:120px;top:470px"></div>
-  <div class="kruim" style="width:14px;height:14px;left:1072px;top:452px"></div>
-
-  <div class="zij links">
-    <span class="streep"></span>
-    <b>Zes smaken,<br>elke week vers</b>
-    <span>Met de hand gedraaid en<br>dezelfde dag gebakken.</span>
-  </div>
-
-  <div class="ring" id="ring"></div>
-  <img class="merk" src="logo-rond.png" alt="">
-
-  <div class="zij rechts">
-    <span class="streep"></span>
-    <b>Ophalen in<br>Oud-Beijerland</b>
-    <span>Bestellen kan tot donderdag,<br>zaterdag staan ze klaar.</span>
-  </div>
-
-  <div class="url">dekoekenbakkerzara.nl</div>
-</div>
-
-<!-- ============================================ 2 · De stempel -->
-<div class="poster" id="stempel">
-  <svg class="golfpaneel" viewBox="0 0 1148 578" preserveAspectRatio="none" aria-hidden="true">
-    <path id="golfpad" fill="#FFFBEC"></path>
-  </svg>
-  <div class="inhoud">
+<div class="poster" id="poster">
+  <div class="top">
     <img class="merk" src="logo-rond.png" alt="">
-    <div class="rechts">
-      <div class="waaier" id="waaier"></div>
-      <div class="lint">
-        <b>Vers gebakken</b><span class="punt"></span>
-        <b>Oud-Beijerland</b>
-      </div>
+    <h1>Verse koekjes,<br><em>rechtstreeks</em> uit mijn oven.</h1>
+    <div class="regel">
+      <span class="pil">Ophalen in Oud-Beijerland</span>
+      <span class="url">dekoekenbakkerzara.nl</span>
     </div>
   </div>
-  <div class="url">dekoekenbakkerzara.nl</div>
-</div>
 
-<!-- ============================================ 3 · De rij -->
-<div class="poster" id="rij">
-  <div class="band"></div>
-  <div class="kop">
-    <img class="merk" src="logo-rond.png" alt="">
-    <h1>Verse koekjes,<br><em>rechtstreeks</em> uit de oven.</h1>
-  </div>
-  <div class="onder">
-    <span class="pil">Ophalen in Oud-Beijerland</span>
-    <span class="los">Elke vrijdag een nieuwe batch</span>
-  </div>
+  <div class="zara"><img src="../foto-zara.jpg" alt=""></div>
+
   <div class="koekrij" id="koekrij"></div>
-  <div class="url">dekoekenbakkerzara.nl</div>
 </div>
 
 <script>
 (function(){
   "use strict";
-  var KOEKJES = ["../koek-chocchip.webp","../koek-oreo.webp","../koek-lotus.webp",
-                 "../koek-stroopwafel.webp","../koek-kinder.webp","../koek-pistache.webp"];
+  var KOEKJES = ["../koek-chocchip.webp", "../koek-oreo.webp", "../koek-lotus.webp",
+                 "../koek-stroopwafel.webp", "../koek-kinder.webp"];
+  var MAAT = [0.90, 1.02, 1.10, 1.02, 0.90];   // het middelste het grootst
+  var MIDDEN = [70, 335, 600, 865, 1130];      // gelijke afstanden over de breedte
+  var rij = document.getElementById("koekrij");
 
-  function koekje(bron){
+  KOEKJES.forEach(function(bron, i){
+    var maat = Math.round(252 * MAAT[i]);
     var img = document.createElement("img");
     img.className = "koek";
     img.src = bron;
     img.alt = "";
-    return img;
-  }
-
-  // 1 · een krans: zes koekjes rond het logo
-  var ring = document.getElementById("ring");
-  KOEKJES.forEach(function(bron, i){
-    var hoek = -90 + i * 60;                       // bovenaan beginnen
-    var img = koekje(bron);
-    img.style.transform = "rotate(" + hoek + "deg) translate(180px) rotate("
-      + (-hoek + (i % 2 ? 9 : -9)) + "deg)";       // om en om een beetje scheef
-    ring.appendChild(img);
-  });
-
-  // 2 · een waaier: de koekjes schuin over elkaar
-  var waaier = document.getElementById("waaier");
-  // vijf koekjes schuin over elkaar, als een opengelegde waaier kaarten
-  KOEKJES.slice(0, 5).forEach(function(bron, i){
-    var img = koekje(bron);
-    img.style.left = (i * 90) + "px";
-    img.style.top = (112 - Math.abs(2 - i) * 16) + "px";
-    img.style.margin = "0";
-    img.style.transform = "rotate(" + (-16 + i * 8) + "deg)";
-    img.style.zIndex = String(10 - Math.abs(2 - i));
-    waaier.appendChild(img);
-  });
-
-  // 3 · een rij over de onderrand, de middelste het grootst
-  var koekrij = document.getElementById("koekrij");
-  // Vijf koekjes, het middelste het grootst. De buitenste vallen half
-  // buiten beeld; dat mag, het suggereert dat er meer zijn.
-  var MAAT = [0.90, 1.02, 1.10, 1.02, 0.90];
-  var MIDDEN = [70, 335, 600, 865, 1130];
-  KOEKJES.slice(0, 5).forEach(function(bron, i){
-    var img = koekje(bron);
-    var maat = Math.round(252 * MAAT[i]);
     img.style.width = maat + "px";
     img.style.height = maat + "px";
     img.style.left = Math.round(MIDDEN[i] - maat / 2) + "px";
     img.style.transform = "rotate(" + ((i % 2 ? 1 : -1) * (6 + i)) + "deg)";
     img.style.zIndex = String(i < 3 ? i : 4 - i);
-    koekrij.appendChild(img);
+    rij.appendChild(img);
   });
-
-  // De golvende rand van het paneel in ontwerp 2, net als op de poster:
-  // rondom bolletjes naar buiten, met aan elke kant een heel aantal.
-  (function golf(){
-    var b = 1132, h = 562, bult = 15;
-    function stappen(lengte){ return Math.max(1, Math.round(lengte / 48)); }
-    var nb = stappen(b), nh = stappen(h), sb = b / nb, sh = h / nh, d = ["M0,0"], i;
-    for (i = 0; i < nb; i++) d.push("Q" + ((i + 0.5) * sb) + ",-" + bult + " " + ((i + 1) * sb) + ",0");
-    for (i = 0; i < nh; i++) d.push("Q" + (b + bult) + "," + ((i + 0.5) * sh) + " " + b + "," + ((i + 1) * sh));
-    for (i = nb; i > 0; i--) d.push("Q" + ((i - 0.5) * sb) + "," + (h + bult) + " " + ((i - 1) * sb) + "," + h);
-    for (i = nh; i > 0; i--) d.push("Q-" + bult + "," + ((i - 0.5) * sh) + " 0," + ((i - 1) * sh));
-    var vak = document.querySelector("#stempel .golfpaneel");
-    vak.setAttribute("viewBox", (-bult) + " " + (-bult) + " " + (b + bult * 2) + " " + (h + bult * 2));
-    document.getElementById("golfpad").setAttribute("d", d.join(" ") + " Z");
-  })();
 })();
 </script>
 </body>
