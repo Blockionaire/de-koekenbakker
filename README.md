@@ -295,8 +295,14 @@ De site vertelt zoekmachines nu wie ze is. Wat erin zit en waar je het aanpast:
 
 - **De titel, de omschrijving en het deelvoorbeeld** staan vast in de `<head>` van
   `index.html`. Het plaatje dat verschijnt als iemand de link deelt is
-  `deel-koekenbakker.jpg` (1200×630). Vervang je dat bestand, dan verandert het
-  deelvoorbeeld mee.
+  `deel-koekenbakker-2.jpg` (1200×630).
+- **Wil je een ander deelplaatje?** Geef het nieuwe bestand een nieuw nummer
+  (`deel-koekenbakker-3.jpg`) en pas de drie regels in `index.html` aan die naar het oude
+  wijzen. Dat nieuwe nummer is geen smaak maar noodzaak: WhatsApp en Facebook onthouden
+  een plaatje bij een adres, soms wekenlang, dus onder dezelfde naam blijven ze het oude
+  tonen. De poster zelf is te openen en aan te passen in `ontwerp/deelposter.html`; hij is
+  opgebouwd uit het ronde logo en de gewone foto's van de koekjes, dus tekst veranderen
+  kost niets.
 - **De gegevens voor Google** (wat voor zaak, waar, welke plaatsen, wat er te koop is)
   worden opgebouwd door `zaakgegevens()`, uit `CONFIG` en het echte assortiment. Zo kan het
   nooit uit de pas lopen met wat er op de pagina staat. In `CONFIG` staan daarvoor
