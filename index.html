@@ -156,6 +156,52 @@ button{font:inherit;color:inherit}
   .mandje-knop{padding:8px 13px;font-size:.88rem;gap:7px}
 }
 
+/* ---------- het bordje aan de deur ----------
+   Hangt voor de hele site zodra Zara in de portal zegt dat ze er even niet
+   is. Je kunt het wegklikken en daarna gewoon rondkijken; bestellen blijft
+   op slot, dat regelt de balk hieronder en het mandje. */
+.gesloten{position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+  /* safe: op een kort scherm begint het bovenaan in plaats van gecentreerd,
+     anders is de bovenkant van het bordje niet te bereiken */
+  align-content:safe center;
+  padding:28px 20px calc(28px + env(safe-area-inset-bottom));overflow-y:auto;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(201,178,145,.30) 0 7px, transparent 8px),
+    radial-gradient(circle at 86% 30%, rgba(201,178,145,.24) 0 5px, transparent 6px),
+    radial-gradient(circle at 24% 82%, rgba(201,178,145,.22) 0 6px, transparent 7px),
+    radial-gradient(circle at 72% 88%, rgba(201,178,145,.28) 0 4px, transparent 5px),
+    var(--room);
+  animation:dichterin .4s ease-out both}
+@keyframes dichterin{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){ .gesloten{animation:none} }
+.gesloten-koord{display:block;margin:0 auto -2px;color:var(--inkt)}
+.bord{background:var(--papier);border:2px solid var(--inkt);border-radius:20px;
+  box-shadow:var(--schaduw);padding:30px 26px;max-width:430px;text-align:center;margin:0 auto}
+.bord .oogje{display:block;font-family:var(--kop);font-weight:700;font-size:.72rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--koffie);margin-bottom:12px}
+.bord h2{font-size:clamp(1.7rem,6.4vw,2.2rem);margin-bottom:12px}
+.bord p{margin:0 0 18px;color:#4A3A29}
+.bord .periode{display:inline-flex;align-items:center;gap:8px;background:var(--zand);
+  border:2px solid var(--inkt);border-radius:999px;padding:8px 16px;margin-bottom:20px;
+  font-family:var(--kop);font-weight:700;font-size:.92rem}
+.bord .dichtklok{display:flex;gap:8px;justify-content:center;margin-bottom:22px}
+.bord .dichtklok div{background:var(--zand);border:2px solid var(--inkt);border-radius:12px;
+  padding:9px 0;min-width:72px}
+.bord .dichtklok b{display:block;font-family:var(--kop);font-weight:800;font-size:1.5rem;
+  line-height:1;font-variant-numeric:tabular-nums}
+.bord .dichtklok span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--zacht)}
+.bord .knop{width:100%}
+.bord .naschrift{margin:16px 0 0;font-size:.86rem;color:var(--zacht)}
+body.is-dicht{overflow:hidden}
+
+/* ---------- het mandje tijdens de sluiting ---------- */
+.dichtmelding{margin:20px 20px 0;background:var(--zand);border:2px solid var(--inkt);
+  border-radius:14px;padding:14px 16px}
+.dichtmelding b{display:block;font-family:var(--kop);font-weight:800;font-size:1.02rem;
+  margin-bottom:4px}
+.dichtmelding span{display:block;font-size:.9rem;line-height:1.5;color:#4A3A29}
+.dichtmelding .bewaard{margin-top:8px;color:var(--zacht);font-size:.85rem}
+
 /* ---------- de vakantiebalk ---------- */
 .pauzebalk{background:var(--inkt);color:var(--room);border-bottom:2px solid var(--inkt);
   padding:12px 0;text-align:center;font-size:.95rem}
@@ -1012,6 +1058,12 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
     <div class="baan-bar"><i id="spaarBalk" style="width:0%"></i></div>
   </div>
   <div class="lade-scroll">
+    <div class="dichtmelding" id="dichtMelding" hidden>
+      <b id="dichtMeldingKop">De webshop is even dicht</b>
+      <span id="dichtMeldingTekst"></span>
+      <span class="bewaard">Je mandje blijft bewaard. Zodra ik weer open ben kun je het
+        zo versturen.</span>
+    </div>
     <div class="lade-body" id="ladeBody"></div>
     <div class="lade-form">
     <div class="veld"><label for="vNaam">Je naam <em>verplicht</em></label><input id="vNaam" type="text" autocomplete="name" placeholder="Bijv. Joost" required aria-required="true"></div>
@@ -1035,9 +1087,32 @@ body.tekstmodus [data-tekst].gewijzigd{outline-style:solid}
     <p class="grens" id="grens" hidden></p>
     <button class="knop knop--vol" id="bestelKnop" type="button">Bestelling versturen</button>
     <button class="knop knop--stil knop--vol" id="overlegKnop" type="button" hidden>Stuur me een berichtje</button>
-    <p class="mini">Je bestelling komt meteen bij mij binnen. Betalen doe je bij het ophalen.</p>
+    <p class="mini" id="mandjeMini">Je bestelling komt meteen bij mij binnen. Betalen doe je bij het ophalen.</p>
   </div>
 </aside>
+
+<div class="gesloten" id="geslotenScherm" role="dialog" aria-modal="true"
+     aria-labelledby="geslotenKop" hidden>
+  <div>
+    <svg class="gesloten-koord" width="120" height="34" viewBox="0 0 120 34" aria-hidden="true">
+      <circle cx="60" cy="4" r="4" fill="currentColor"></circle>
+      <path d="M60 6 L18 32 M60 6 L102 32" stroke="currentColor" stroke-width="2.4" fill="none"></path>
+    </svg>
+    <div class="bord">
+      <span class="oogje">De Koekenbakker</span>
+      <h2 id="geslotenKop">De oven staat een weekje uit.</h2>
+      <p id="geslotenTekst">Momenteel is de webshop gesloten en bak ik even geen koekjes.</p>
+      <div class="periode" id="geslotenPeriode" hidden></div>
+      <div class="dichtklok" id="geslotenKlok" hidden>
+        <div><b id="gkD">0</b><span>dagen</span></div>
+        <div><b id="gkU">0</b><span>uur</span></div>
+        <div><b id="gkM">0</b><span>min</span></div>
+      </div>
+      <button class="knop knop--stil" id="geslotenWeg" type="button">Toch even rondkijken</button>
+      <p class="naschrift" id="geslotenNaschrift"></p>
+    </div>
+  </div>
+</div>
 
 <div class="beheerbalk" id="beheerBalk" hidden>
   <b>Bewerken</b>
@@ -1209,6 +1284,7 @@ function assortimentBinnen(d){
 }
 
 function pauzeBinnen(d){
+  pauzeRuw = d || null;
   pauze = (d && d.aan) ? d : null;
   pauzeTonen();
   ververs();
@@ -1229,13 +1305,115 @@ function inPauze(){
   return true;
 }
 
+/* Wat er op het bordje staat als Zara zelf niets heeft ingevuld. */
+const DICHTKOP = "De oven staat een weekje uit.";
+const DICHTTEKST = "Momenteel is de webshop gesloten en bak ik even geen koekjes.";
+
+/* Waar het bordje zijn woorden vandaan haalt. Normaal de lopende sluiting;
+   staat de kijkknop aan, dan ook wat er klaarstaat maar nog niet aan is. */
+const dichtBron = () => pauze || (dichtProef ? pauzeRuw : null);
+const dichtKop = () => (dichtBron() && dichtBron().kop) || DICHTKOP;
+const dichtTekst = () => (dichtBron() && dichtBron().tekst) || DICHTTEKST;
+
+/* Wanneer gaat de oven weer aan? De einddatum is de laatste dag dat het dicht
+   is, dus we openen de ochtend erna. Zonder einddatum weet niemand het, en
+   dan laten we de klok gewoon weg. */
+function heropentOp(){
+  const bron = dichtBron();
+  if (!bron || !bron.tot) return null;
+  const eind = new Date(bron.tot + "T00:00:00");
+  if (isNaN(eind.getTime())) return null;
+  return new Date(eind.getFullYear(), eind.getMonth(), eind.getDate() + 1);
+}
+
+const MAANDKORT = ["jan", "feb", "mrt", "apr", "mei", "jun",
+                   "jul", "aug", "sep", "okt", "nov", "dec"];
+
+function kortDatum(tekst){
+  const d = new Date(tekst + "T12:00:00");
+  if (isNaN(d.getTime())) return "";
+  return d.getDate() + " " + MAANDKORT[d.getMonth()];
+}
+
+function langDatum(datum){
+  return datum.toLocaleDateString("nl-NL", {weekday: "long", day: "numeric", month: "long"});
+}
+
+// "29 dec – 5 jan", of alleen wat we weten.
+function periodeTekst(){
+  const bron = dichtBron();
+  if (!bron) return "";
+  const van = kortDatum(bron.van || ""), tot = kortDatum(bron.tot || "");
+  if (van && tot) return van + " \u2013 " + tot;
+  if (tot) return "t/m " + tot;
+  if (van) return "vanaf " + van;
+  return "";
+}
+
+/* Het bordje mag je wegklikken. Dat onthouden we voor dit bezoek, zodat het
+   niet bij elke pagina opnieuw voor je neus hangt \u2014 maar bij een volgend
+   bezoek wel weer, want dan is het nieuws misschien alweer vergeten. */
+let bordjeWeg = false;
+try { bordjeWeg = sessionStorage.getItem("kb-dicht-weg") === "1"; } catch (e) {}
+
+// Met ?gesloten=kijk kan Zara vanuit de portal zien hoe het eruitziet,
+// ook als de sluiting nog niet aanstaat.
+let dichtProef = false;
+try {
+  dichtProef = new URLSearchParams(location.search).get("gesloten") === "kijk";
+} catch (e) {}
+
+function bordjeSluiten(){
+  bordjeWeg = true;
+  try { sessionStorage.setItem("kb-dicht-weg", "1"); } catch (e) {}
+  $("#geslotenScherm").hidden = true;
+  document.body.classList.remove("is-dicht");
+}
+
 function pauzeTonen(){
   const aan = inPauze();
   $("#pauzeBalk").hidden = !aan;
   $(".top").classList.toggle("met-pauze", aan);
-  if (!aan) return;
-  $("#pauzeKop").textContent = pauze.kop || "Even dicht";
-  $("#pauzeTekst").textContent = pauze.tekst || "Ik bak er deze periode even niet. Tot snel!";
+  if (aan){
+    $("#pauzeKop").textContent = dichtKop();
+    $("#pauzeTekst").textContent = dichtTekst();
+  }
+  bordjeTonen();
+}
+
+function bordjeTonen(){
+  const scherm = $("#geslotenScherm");
+  if (!scherm) return;
+  const laten = (inPauze() && !bordjeWeg) || dichtProef;
+  scherm.hidden = !laten;
+  document.body.classList.toggle("is-dicht", laten);
+  if (!laten) return;
+
+  $("#geslotenKop").textContent = dichtKop();
+  $("#geslotenTekst").textContent = dichtTekst();
+
+  const periode = periodeTekst();
+  $("#geslotenPeriode").hidden = !periode;
+  $("#geslotenPeriode").textContent = periode;
+
+  const open = heropentOp();
+  $("#geslotenKlok").hidden = !open;
+  $("#geslotenNaschrift").textContent = open
+    ? "Bestellen kan weer vanaf " + langDatum(open) + "."
+    : "Zodra de oven weer aangaat kun je gewoon weer bestellen.";
+  dichtKlokBijwerken();
+}
+
+function dichtKlokBijwerken(){
+  const klok = $("#geslotenKlok");
+  if (!klok || klok.hidden) return;
+  const open = heropentOp();
+  if (!open) return;
+  const over = Math.max(0, open - new Date());
+  const sec = Math.floor(over / 1000);
+  $("#gkD").textContent = Math.floor(sec / 86400);
+  $("#gkU").textContent = Math.floor((sec % 86400) / 3600);
+  $("#gkM").textContent = Math.floor((sec % 3600) / 60);
 }
 
 /* ---------- kleine hulpjes ---------- */
@@ -1631,6 +1809,10 @@ let uitAssortiment = false;
 let fotos = {};            // foto's die Zara zelf heeft geupload
 let ruwAssortiment = null; // het assortiment zoals het binnenkwam
 let pauze = null;
+// Wat er in de portal staat, ook als het vinkje nog uitstaat. Dat is wat de
+// kijkknop uit de portal laat zien: anders bekijkt Zara haar eigen tekst en
+// ziet ze het voorbeeld.
+let pauzeRuw = null;
 const koekje = id => KOEKJES.filter(k => k.id === id)[0];
 const stand = id => uitAssortiment ? (koekje(id) || {}) : (winkel[id] || {});
 // Wat nog moet komen kun je niet bestellen, net zomin als wat uitstaat.
@@ -1962,9 +2144,12 @@ const ruimteDezeWeek = () => Math.max(0, weekLimiet() - weekBesteld());
 function grensTekst(){
   const n = koekjesTotaal(), vrij = ruimteDezeWeek();
   if (n === 0) return "";
-  if (inPauze())
-    return (pauze && pauze.kop ? pauze.kop + ". " : "Ik bak er even niet. ")
-      + "Zodra de oven weer aangaat kun je gewoon weer bestellen.";
+  if (inPauze()){
+    const open = heropentOp();
+    return dichtKop() + " "
+      + (open ? "Bestellen kan weer vanaf " + langDatum(open) + "."
+              : "Zodra de oven weer aangaat kun je gewoon weer bestellen.");
+  }
   if (!weekOpen())
     return "Ik heb de bestellingen voor deze week gesloten. Stuur me een berichtje, dan zet ik je op de lijst voor de volgende batch.";
   if (CONFIG.weekLimiet && vrij === 0)
@@ -2112,6 +2297,30 @@ function ververs(){
   $("#grens").textContent = grens;
   $("#bestelKnop").disabled = !!grens;
   $("#overlegKnop").hidden = !grens;
+
+  /* Tijdens de sluiting mag je je mandje wel vullen \u2014 het blijft op dit
+     apparaat bewaard \u2014 maar versturen kan niet. Dat zeggen we bovenin het
+     mandje, niet alleen onderaan bij de knop. */
+  const dicht = inPauze();
+  $("#dichtMelding").hidden = !dicht;
+  if (dicht){
+    const open = heropentOp();
+    $("#dichtMeldingKop").textContent = dichtKop();
+    $("#dichtMeldingTekst").textContent = dichtTekst()
+      + (open ? " Bestellen kan weer vanaf " + langDatum(open) + "." : "");
+    // De melding bovenin zegt het al; onderaan hoeft het niet nog eens.
+    $("#grens").hidden = true;
+    $("#bestelKnop").textContent = open
+      ? "Weer open op " + kortDatum(DAGCODE(open))
+      : "De webshop is even dicht";
+    $("#mandjeMini").textContent = "Zodra ik weer open ben kun je je mandje in \u00e9\u00e9n tik versturen.";
+  } else {
+    if ($("#bestelKnop").textContent !== "Bestelling versturen"){
+      $("#bestelKnop").textContent = "Bestelling versturen";
+    }
+    $("#mandjeMini").textContent =
+      "Je bestelling komt meteen bij mij binnen. Betalen doe je bij het ophalen.";
+  }
 
   $("#afhaalVeld").hidden = !CONFIG.afhaalKeuze;
   if (!$("#afhaalVeld").hidden) tekenMomenten();
@@ -2744,6 +2953,9 @@ function slotenNakijken(){
 function tikTak(){
   slotenNakijken();
   klokjesBijwerken();
+  dichtKlokBijwerken();
+  // loopt de sluiting af terwijl iemand op de site staat, dan gaat hij vanzelf open
+  if (!inPauze() && document.body.classList.contains("is-dicht")) pauzeTonen();
   const over = Math.max(0, volgendeBakdag() - new Date());
   const s = Math.floor(over / 1000);
   $("#kD").textContent = Math.floor(s / 86400);
@@ -3394,6 +3606,7 @@ document.addEventListener("click", function(e){
     $("#assortiment").scrollIntoView({behavior: rustig ? "auto" : "smooth"});
     return;
   }
+  if (e.target.closest("#geslotenWeg")){ bordjeSluiten(); return; }
   if (e.target.closest("#ladeDicht, #sluier")){ openLade(false); return; }
   if (e.target.closest("#nogmaals")){ bevestigd = ""; ververs(); return; }
   if (e.target.closest("#codeKopie")){

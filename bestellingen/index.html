@@ -761,9 +761,12 @@ main{padding:18px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16
 
         <div class="kaart" style="margin-top:16px">
         <div class="kaartkop"><h3>Even geen bakdagen</h3><span class="etiket" id="pauzeEtiket">—</span></div>
-        <p class="uitleg">Voor een vakantie of een week zonder oven. Op de website komt er een balk
-        bovenaan en bestellen kan niet meer. Vul je een periode in, dan gaat het vanzelf weer
-        open als die voorbij is.</p>
+        <p class="uitleg">Voor een vakantie of een week zonder oven. De website opent dan met een
+        bordje voor het hele scherm: dit is er dicht, tot wanneer, en hoe lang het nog duurt.
+        Wie wil kan het wegklikken en rondkijken, maar bestellen blijft op slot — een mandje
+        vullen mag, versturen niet. Vul je een einddatum in, dan gaat de website vanzelf weer
+        open zodra die voorbij is; laat je hem leeg, dan blijft het staan tot je dit vinkje
+        zelf weer uitzet.</p>
         <label class="vinkje" style="margin-top:14px">
         <input type="checkbox" id="vAan">
         <span>Ik bak er even niet</span>
@@ -772,11 +775,15 @@ main{padding:18px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16
         <div class="veld"><label for="vVan">Van</label><input id="vVan" type="date"></div>
         <div class="veld"><label for="vTot">Tot en met</label><input id="vTot" type="date"></div>
         </div>
-        <div class="veld" style="margin-top:12px"><label for="vKop">Kop</label>
-        <input id="vKop" type="text" maxlength="40" placeholder="Kerstvakantie"></div>
+        <div class="veld" style="margin-top:12px"><label for="vKop">Kop op het bordje</label>
+        <input id="vKop" type="text" maxlength="60" placeholder="De oven staat een weekje uit."></div>
         <div class="veld" style="margin-top:12px"><label for="vTekst">Tekst eronder</label>
-        <textarea id="vTekst" rows="2" maxlength="200" placeholder="Van 20 december tot 5 januari staat de oven uit. Daarna ben ik er weer!"></textarea></div>
+        <textarea id="vTekst" rows="2" maxlength="200" placeholder="Momenteel is de webshop gesloten en bak ik even geen koekjes."></textarea></div>
+        <p class="uitleg" style="margin-top:10px">Laat je ze leeg, dan staat er wat er in de
+        voorbeelden staat.</p>
         <button class="knop knop--vol" id="pauzeOpslaan" type="button" style="margin-top:14px">Opslaan</button>
+        <a class="knop knop--stil knop--vol" id="pauzeKijken" style="margin-top:8px"
+           href="https://dekoekenbakkerzara.nl/?gesloten=kijk" target="_blank" rel="noopener">Bekijk hoe het eruitziet</a>
         </div>
       </section>
 
@@ -2865,12 +2872,12 @@ async function pauzeOpslaan(){
   const van = $("#vVan").value, tot = $("#vTot").value;
   if (aan && van && tot && van > tot){ melden("De einddatum ligt voor de begindatum."); return; }
   vakantie = {aan: aan, van: van, tot: tot,
-              kop: $("#vKop").value.trim().slice(0, 40),
+              kop: $("#vKop").value.trim().slice(0, 60),
               tekst: $("#vTekst").value.trim().slice(0, 200)};
   try {
     await fx.setDoc(fx.doc(db, "koekenbakker", RUIMTE, "winkel", "pauze"), vakantie);
     vulPauzevelden();
-    melden(aan ? "De website zegt nu dat je er even niet bent." : "De oven staat weer aan.");
+    melden(aan ? "De website hangt nu het bordje op." : "De oven staat weer aan.");
   } catch (fout){
     melden("Opslaan lukte niet: " + (fout.code || fout.message));
   }
